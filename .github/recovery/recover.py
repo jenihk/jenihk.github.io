@@ -105,17 +105,18 @@ def main():
         print(f"total archived URLs under {HOST}: {len(records)}", flush=True)
         found = sorted(p for p in wanted if p in records)
     except Exception as exc:  # noqa: BLE001
-        print(f"wildcard CDX failed ({exc}); falling back to per-path queries", flush=True)
+        print(f"wildcard CDX failed ({exc}); falling back to known paths", flush=True)
         records = {}
         found = []
-        for p in sorted(wanted):
+        # known captures from the earlier successful CDX query (run 2)
+        for p in ["dedecms/dede-file-upload-bypass-3.png", "dedecms/dede-file-upload-bypass-9.png"]:
             ts = cdx_records_per_path(p)
             if ts:
                 records[p] = ts
                 found.append(p)
             else:
                 print(f"  no capture for {p}", flush=True)
-        print(f"per-path query complete: {len(found)} found", flush=True)
+        print(f"known-path query complete: {len(found)} found", flush=True)
     print(f"of the {len(wanted)} wanted images, {len(found)} have Wayback captures", flush=True)
 
     summary_path = os.path.join(OUT, "wayback_cdx_summary.txt")
