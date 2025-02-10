@@ -28,18 +28,18 @@ def cdx_records():
     )
     rows = None
     for scheme in ("https", "http"):
-        for attempt in range(4):
+        for attempt in range(2):
             try:
                 req = urllib.request.Request(
                     url.replace("https://", f"{scheme}://", 1),
                     headers={"User-Agent": "Mozilla/5.0"},
                 )
-                with urllib.request.urlopen(req, timeout=90) as resp:
+                with urllib.request.urlopen(req, timeout=30) as resp:
                     rows = json.loads(resp.read().decode())
                 break
             except Exception as exc:  # noqa: BLE001
                 print(f"  cdx attempt {scheme} {attempt + 1} failed: {str(exc)[:100]}", flush=True)
-                time.sleep(10 * (attempt + 1))
+                time.sleep(5 * (attempt + 1))
         if rows is not None:
             break
     if rows is None:
@@ -64,34 +64,34 @@ def cdx_records_per_path(path):
         "&collapse=digest"
     )
     for scheme in ("https", "http"):
-        for attempt in range(3):
+        for attempt in range(2):
             try:
                 req = urllib.request.Request(
                     url.replace("https://", f"{scheme}://", 1),
                     headers={"User-Agent": "Mozilla/5.0"},
                 )
-                with urllib.request.urlopen(req, timeout=60) as resp:
+                with urllib.request.urlopen(req, timeout=30) as resp:
                     rows = json.loads(resp.read().decode())
                 for row in rows[1:]:
                     return row[1]  # timestamp
                 return None
             except Exception:  # noqa: BLE001
-                time.sleep(5 * (attempt + 1))
+                time.sleep(3 * (attempt + 1))
     return None
 
 
 def fetch_archive(path, timestamp):
     url = f"https://web.archive.org/web/{timestamp}id_/http://{HOST}/{path}"
     last = None
-    for attempt in range(4):
+    for attempt in range(2):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=120) as resp:
+            with urllib.request.urlopen(req, timeout=45) as resp:
                 return resp.read()
         except Exception as exc:  # noqa: BLE001
             last = exc
             print(f"    fetch attempt {attempt + 1} failed for {path}: {str(exc)[:100]}", flush=True)
-            time.sleep(8 * (attempt + 1))
+            time.sleep(5 * (attempt + 1))
     raise last
 
 
