@@ -116,20 +116,19 @@
 <p><strong><em>正文</em></strong></p>
 <p>我服务器上的脚本没出现过这种情况，就算出现了日志文件里也不一定有该脚本进程结束的记录，所以这里也没办法分析脚本进程意外消失的原因。没办法，只能采取一个更加直接且有效的办法，就是再写一个监控脚本，用来监控签到脚本的进程，只要发现签到进程消失，就重新启动一个签到进程，这样签到就不会意外中断了。</p>
 <p>这里有一个小问题，就是重新启动的签到进程并不持有微信的登录状态，这怎么办？没关系，itchat 库里的 auto_login 方法 提供了一个 hotReload 属性用于短时间关闭程序后重连，这样即使程序关闭，一定时间内重新开启也可以不用重新扫码。设置方法很简单，只需要使 hotReload 值为真就可以了</p>
-<div class="highlight"><pre><span></span>itchat.auto_login(hotReload=True)
-</pre></div>
-
+<div class="highlight"><pre><span></span><code><span class="n">itchat</span><span class="o">.</span><span class="n">auto_login</span><span class="p">(</span><span class="n">hotReload</span><span class="o">=</span><span class="n">True</span><span class="p">)</span>
+</code></pre></div>
 
 <p>这样签到脚本就变为</p>
-<div class="highlight"><pre><span></span><span class="c1"># -*- coding=utf-8 -*-</span>
+<div class="highlight"><pre><span></span><code><span class="c1"># -*- coding=utf-8 -*-</span>
 
-<span class="kn">import</span> <span class="nn">time</span>
-<span class="kn">import</span> <span class="nn">itchat</span>
-<span class="kn">import</span> <span class="nn">threading</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">itchat</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 
-<span class="k">def</span> <span class="nf">sign</span><span class="p">():</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">sign</span><span class="p">():</span>
     <span class="n">today</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">&#39;%y%m</span><span class="si">%d</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())))</span>
-    <span class="k">while</span> <span class="bp">True</span><span class="p">:</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">today</span> <span class="o">==</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">&#39;%y%m</span><span class="si">%d</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()))):</span>
             <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">600</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
@@ -138,86 +137,68 @@
             <span class="n">itchat</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="n">msg</span><span class="o">=</span><span class="s1">&#39;4&#39;</span><span class="p">,</span><span class="n">toUserName</span><span class="o">=</span><span class="s1">&#39;T00lsNet&#39;</span><span class="p">)</span>
             <span class="n">today</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s1">&#39;%y%m</span><span class="si">%d</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">localtime</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">())))</span>
 
-<span class="n">itchat</span><span class="o">.</span><span class="n">auto_login</span><span class="p">(</span><span class="n">enableCmdQR</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span><span class="n">hotReload</span><span class="o">=</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">itchat</span><span class="o">.</span><span class="n">auto_login</span><span class="p">(</span><span class="n">enableCmdQR</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="n">hotReload</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">t</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">sign</span><span class="p">)</span>
-<span class="n">t</span><span class="o">.</span><span class="n">setDaemon</span><span class="p">(</span><span class="bp">True</span><span class="p">)</span>
+<span class="n">t</span><span class="o">.</span><span class="n">setDaemon</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">t</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
 <span class="n">itchat</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
-</pre></div>
-
+</code></pre></div>
 
 <p>然后我们写个shell脚本用来监控签到脚本。身为监控脚本，自己首先不能停，所以先来个无限循环</p>
-<div class="highlight"><pre><span></span><span class="k">while</span> <span class="o">:</span>
-  <span class="k">do</span>
-    <span class="err">#</span> <span class="n">something</span>
-  <span class="n">done</span>
-</pre></div>
-
+<div class="highlight"><pre><span></span><code><span class="k">while</span><span class="w"> </span><span class="o">:</span>
+<span class="w">  </span><span class="k">do</span>
+<span class="w">    </span><span class="err">#</span><span class="w"> </span><span class="n">something</span>
+<span class="w">  </span><span class="n">done</span>
+</code></pre></div>
 
 <p>通过 ps -ef 命令查看签到脚本进程是否存在，这里需要注意，再使用 grep 命令时需要使用 -v 参数将 grep 自己产生的结果去掉，不然查询结果中会一直有一个带有 sign 字符的进程</p>
-<div class="highlight"><pre><span></span>ps -ef |grep &quot;sign.py&quot; |grep -v &quot;grep&quot;
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>ps -ef |grep &quot;sign.py&quot; |grep -v &quot;grep&quot;
+</code></pre></div>
 
 <p>这样如果签到进程存在会返回该进程的详细信息，如果不存在则无返回结果。之后再通过简单的条件判断语句对签到进程进行监控。整体代码如下:</p>
-<table class="highlighttable"><tr><td class="linenos"><div class="linenodiv"><pre> 1
- 2
- 3
- 4
- 5
- 6
- 7
- 8
- 9
-10
-11</pre></div></td><td class="code"><div class="highlight"><pre><span></span><span class="ch">#!/bin/bash</span>
-<span class="k">while</span> :
-  <span class="k">do</span>
-    <span class="nv">SignExist</span><span class="o">=</span><span class="k">$(</span>ps -ef <span class="p">|</span>grep <span class="s2">&quot;sign.py&quot;</span> <span class="p">|</span>grep -v <span class="s2">&quot;grep&quot;</span><span class="k">)</span>
-      <span class="k">if</span> <span class="o">[</span> <span class="s2">&quot;</span><span class="nv">$SignExist</span><span class="s2">&quot;</span> <span class="o">]</span> <span class="p">;</span> <span class="k">then</span>
-        <span class="k">continue</span>
-      <span class="k">else</span>
-        python sign.py <span class="p">&amp;</span>
-      <span class="k">fi</span>
-        sleep <span class="m">10</span>
-  <span class="k">done</span>
-</pre></div>
-</td></tr></table>
+<div class="highlight"><pre><span></span><code><span class="ch">#!/bin/bash</span>
+<span class="k">while</span><span class="w"> </span>:
+<span class="w">  </span><span class="k">do</span>
+<span class="w">    </span><span class="nv">SignExist</span><span class="o">=</span><span class="k">$(</span>ps<span class="w"> </span>-ef<span class="w"> </span><span class="p">|</span>grep<span class="w"> </span><span class="s2">&quot;sign.py&quot;</span><span class="w"> </span><span class="p">|</span>grep<span class="w"> </span>-v<span class="w"> </span><span class="s2">&quot;grep&quot;</span><span class="k">)</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span><span class="s2">&quot;</span><span class="nv">$SignExist</span><span class="s2">&quot;</span><span class="w"> </span><span class="o">]</span><span class="w"> </span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">        </span><span class="k">continue</span>
+<span class="w">      </span><span class="k">else</span>
+<span class="w">        </span>python<span class="w"> </span>sign.py<span class="w"> </span><span class="p">&amp;</span>
+<span class="w">      </span><span class="k">fi</span>
+<span class="w">        </span>sleep<span class="w"> </span><span class="m">10</span>
+<span class="w">  </span><span class="k">done</span>
+</code></pre></div>
 
 <p>监控脚本每隔十秒检测一次签到进程是否存在，一旦签到进程消失便立刻重新启动一个新的签到进程。</p>
 <p>将监控脚本保存，并赋予执行权限</p>
-<div class="highlight"><pre><span></span>chmod +x monitor.sh
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>chmod +x monitor.sh
+</code></pre></div>
 
 <p>然后修改start.sh文件，将内容改为</p>
-<div class="highlight"><pre><span></span>./monitor.sh &amp;
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>./monitor.sh &amp;
+</code></pre></div>
 
 <p>执行签到脚本，扫码登录后执行监控脚本</p>
-<div class="highlight"><pre><span></span>python sign.py &amp;
+<div class="highlight"><pre><span></span><code>python sign.py &amp;
 # 扫码登录
 # 执行监控脚本
 ./start.sh
-</pre></div>
-
+</code></pre></div>
 
 <p>监控脚本效果如下：</p>
-<div class="highlight"><pre><span></span># 此时 sign 脚本进程 pid 为 14046,
-[root@jenisec ~]# ps -ef |grep &quot;sign&quot; |grep -v &quot;grep&quot; &amp;&amp; ps -ef | grep &quot;monitor&quot; |grep -v &quot;grep&quot;
-root     14046     1  0 Feb10 ?        00:00:37 python sign.py
-root     24322     1  1 Feb10 ?        00:10:23 /bin/bash ./monitor.sh
+<div class="highlight"><pre><span></span><code><span class="err">#</span><span class="w"> </span><span class="n">此时</span><span class="w"> </span><span class="nf">sign</span><span class="w"> </span><span class="n">脚本进程</span><span class="w"> </span><span class="n">pid</span><span class="w"> </span><span class="n">为</span><span class="w"> </span><span class="mi">14046</span><span class="p">,</span>
+<span class="o">[</span><span class="n">root@jenisec ~</span><span class="o">]</span><span class="err">#</span><span class="w"> </span><span class="n">ps</span><span class="w"> </span><span class="o">-</span><span class="n">ef</span><span class="w"> </span><span class="o">|</span><span class="n">grep</span><span class="w"> </span><span class="ss">&quot;sign&quot;</span><span class="w"> </span><span class="o">|</span><span class="n">grep</span><span class="w"> </span><span class="o">-</span><span class="n">v</span><span class="w"> </span><span class="ss">&quot;grep&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">ps</span><span class="w"> </span><span class="o">-</span><span class="n">ef</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">grep</span><span class="w"> </span><span class="ss">&quot;monitor&quot;</span><span class="w"> </span><span class="o">|</span><span class="n">grep</span><span class="w"> </span><span class="o">-</span><span class="n">v</span><span class="w"> </span><span class="ss">&quot;grep&quot;</span>
+<span class="n">root</span><span class="w">     </span><span class="mi">14046</span><span class="w">     </span><span class="mi">1</span><span class="w">  </span><span class="mi">0</span><span class="w"> </span><span class="n">Feb10</span><span class="w"> </span><span class="vm">?</span><span class="w">        </span><span class="mi">00</span><span class="err">:</span><span class="mi">00</span><span class="err">:</span><span class="mi">37</span><span class="w"> </span><span class="n">python</span><span class="w"> </span><span class="nf">sign</span><span class="p">.</span><span class="n">py</span>
+<span class="n">root</span><span class="w">     </span><span class="mi">24322</span><span class="w">     </span><span class="mi">1</span><span class="w">  </span><span class="mi">1</span><span class="w"> </span><span class="n">Feb10</span><span class="w"> </span><span class="vm">?</span><span class="w">        </span><span class="mi">00</span><span class="err">:</span><span class="mi">10</span><span class="err">:</span><span class="mi">23</span><span class="w"> </span><span class="o">/</span><span class="n">bin</span><span class="o">/</span><span class="n">bash</span><span class="w"> </span><span class="p">.</span><span class="o">/</span><span class="n">monitor</span><span class="p">.</span><span class="n">sh</span>
 
-# 使用 kill 命令杀掉该进程
-[root@jenisec ~]# kill 14046
+<span class="err">#</span><span class="w"> </span><span class="n">使用</span><span class="w"> </span><span class="k">kill</span><span class="w"> </span><span class="n">命令杀掉该进程</span>
+<span class="o">[</span><span class="n">root@jenisec ~</span><span class="o">]</span><span class="err">#</span><span class="w"> </span><span class="k">kill</span><span class="w"> </span><span class="mi">14046</span>
 
-# 再次查询发现监控脚本重新启动了签到进程，进程 pid 为 28477
-[root@jenisec ~]# ps -ef |grep &quot;sign&quot; |grep -v &quot;grep&quot; &amp;&amp; ps -ef | grep &quot;monitor&quot; |grep -v &quot;grep&quot;
-root     28477 24322  3 00:56 ?        00:00:00 python sign.py
-root     24322     1  1 Feb10 ?        00:10:24 /bin/bash ./monitor.sh
-</pre></div>
-
+<span class="err">#</span><span class="w"> </span><span class="n">再次查询发现监控脚本重新启动了签到进程</span><span class="err">，</span><span class="n">进程</span><span class="w"> </span><span class="n">pid</span><span class="w"> </span><span class="n">为</span><span class="w"> </span><span class="mi">28477</span>
+<span class="o">[</span><span class="n">root@jenisec ~</span><span class="o">]</span><span class="err">#</span><span class="w"> </span><span class="n">ps</span><span class="w"> </span><span class="o">-</span><span class="n">ef</span><span class="w"> </span><span class="o">|</span><span class="n">grep</span><span class="w"> </span><span class="ss">&quot;sign&quot;</span><span class="w"> </span><span class="o">|</span><span class="n">grep</span><span class="w"> </span><span class="o">-</span><span class="n">v</span><span class="w"> </span><span class="ss">&quot;grep&quot;</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">ps</span><span class="w"> </span><span class="o">-</span><span class="n">ef</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">grep</span><span class="w"> </span><span class="ss">&quot;monitor&quot;</span><span class="w"> </span><span class="o">|</span><span class="n">grep</span><span class="w"> </span><span class="o">-</span><span class="n">v</span><span class="w"> </span><span class="ss">&quot;grep&quot;</span>
+<span class="n">root</span><span class="w">     </span><span class="mi">28477</span><span class="w"> </span><span class="mi">24322</span><span class="w">  </span><span class="mi">3</span><span class="w"> </span><span class="mi">00</span><span class="err">:</span><span class="mi">56</span><span class="w"> </span><span class="vm">?</span><span class="w">        </span><span class="mi">00</span><span class="err">:</span><span class="mi">00</span><span class="err">:</span><span class="mi">00</span><span class="w"> </span><span class="n">python</span><span class="w"> </span><span class="nf">sign</span><span class="p">.</span><span class="n">py</span>
+<span class="n">root</span><span class="w">     </span><span class="mi">24322</span><span class="w">     </span><span class="mi">1</span><span class="w">  </span><span class="mi">1</span><span class="w"> </span><span class="n">Feb10</span><span class="w"> </span><span class="vm">?</span><span class="w">        </span><span class="mi">00</span><span class="err">:</span><span class="mi">10</span><span class="err">:</span><span class="mi">24</span><span class="w"> </span><span class="o">/</span><span class="n">bin</span><span class="o">/</span><span class="n">bash</span><span class="w"> </span><span class="p">.</span><span class="o">/</span><span class="n">monitor</span><span class="p">.</span><span class="n">sh</span>
+</code></pre></div>
 
 <p><strong><em>总结</em></strong></p>
 <p>Linux 的 shell 编程在系统管理等领域起着不可忽视的作用，了解一点 shell 编程，也是很有必要的。</p>

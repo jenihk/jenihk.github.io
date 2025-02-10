@@ -144,16 +144,14 @@
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/RouterOS/routeros-chain-to-root-9.png" alt="routeros-chain-to-root-9" /></div>
 
 <p>使用 Wireshark 抓包可知，RouterOS 在检测版本更新时，会发出两个 HTTP 请求，第一个请求用于获取 RouterOS 的最新版本</p>
-<div class="highlight"><pre><span></span>http://upgrade.mikrotik.com/routeros/LATEST.6
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>http://upgrade.mikrotik.com/routeros/LATEST.6
+</code></pre></div>
 
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/RouterOS/routeros-chain-to-root-10.png" alt="routeros-chain-to-root-10" /></div>
 
 <p>查询结果显示，目前最新版本为 6.45.7，时间戳为 1571906675。查询到最新版本号后，RouterOS 发出第二个请求</p>
-<div class="highlight"><pre><span></span>http://upgrade.mikrotik.com/routeros/6.45.7/CHANGELOG
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>http://upgrade.mikrotik.com/routeros/6.45.7/CHANGELOG
+</code></pre></div>
 
 <p>这个请求用于查询最新版的 CHANGELOG，然后显示在界面上</p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/RouterOS/routeros-chain-to-root-11.png" alt="routeros-chain-to-root-11" /></div>

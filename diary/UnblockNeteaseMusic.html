@@ -123,9 +123,8 @@
 <p><strong><em>本地使用</em></strong></p>
 <p>Windows 通过浏览器下载 nodejs，安装时应该是默认添加了环境变量的。Linux 通过自己的包管理或者自行编译安装 nodejs。</p>
 <p>安装完成后在各自的终端里输入：</p>
-<div class="highlight"><pre><span></span>npx @nondanee/unblockneteasemusic
-</pre></div>
-
+<div class="highlight"><pre><span></span><code><span class="n">npx</span><span class="w"> </span><span class="nv">@nondanee</span><span class="o">/</span><span class="n">unblockneteasemusic</span>
+</code></pre></div>
 
 <p>然后把网易云音乐的代理改为 unblockneteasemusic 代理的地址：</p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/NeteaseMusic/UnblockNeteaseMusic-1.png" alt="UnblockNeteaseMusic-1.png" /></div>
@@ -134,35 +133,29 @@
 <p><strong><em>公网使用</em></strong></p>
 <p>就像上边说的，公网使用首先需要有一个公网的服务器，我买了北京地区的阿里云的轻量级服务器，系统使用了默认的 CentOS 7.3，以下为搭建流程：</p>
 <p>安装 epel 源：</p>
-<div class="highlight"><pre><span></span>yum install epel-release
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>yum install epel-release
+</code></pre></div>
 
 <p>安装 nodejs：</p>
-<div class="highlight"><pre><span></span>yum install nodejs
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>yum install nodejs
+</code></pre></div>
 
 <p>验证是否正确安装 nodejs：</p>
-<div class="highlight"><pre><span></span>node -v
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>node -v
+</code></pre></div>
 
 <p>安装 Git:</p>
-<div class="highlight"><pre><span></span>yum install git
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>yum install git
+</code></pre></div>
 
 <p>克隆 UnblockNeteaseMusic 仓库：</p>
-<div class="highlight"><pre><span></span>git clone https://github.com/nondanee/UnblockNeteaseMusic.git
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>git clone https://github.com/nondanee/UnblockNeteaseMusic.git
+</code></pre></div>
 
 <p>运行 UnblockNeteaseMusic:</p>
-<div class="highlight"><pre><span></span>cd UnblockNeteaseMusic
+<div class="highlight"><pre><span></span><code>cd UnblockNeteaseMusic
 node app.js
-</pre></div>
-
+</code></pre></div>
 
 <p>到这里把客户端 HTTP 代理设置成 服务器IP:8080 就可以使用了，但是这种启动方式容易被滥用，任何人拿到你的 IP 和端口，都可以没有限制的使用你的服务器做代理，所以作者提供了一个 -s 严格模式，也就是仅放行网易云音乐所属域名的请求，不过这样也是有弊端的，这种启动方式仅支持 PAC 或 Hosts，配置起来相对麻烦，而且我几乎下载了所有支持 HTTP 代理的 APP，发现安卓平台下竟然没有一个好用一点的 HTTP 代理软件，高版本安卓上 Postern 代理规则不生效，Drony 配置起来比较复杂，要针对每一个网络都做一次配置，对于手机这种网络经常切换的平台实在是不太方便。最后我是在翻看项目已经 close 的 Issue 时候发现，有人提到过可以将 HTTP 流量转换成 Socks5 流量，从而解决安卓上没有好用的代理软件的问题，这个可以通过开源项目 goproxy 实现，goproxy 提供了 SPS 协议转换功能，刚好用来在 http/https 和 Socks5 协议之间互相转换。</p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/NeteaseMusic/UnblockNeteaseMusic-2.png" alt="UnblockNeteaseMusic-2.png" /></div>
@@ -170,34 +163,29 @@ node app.js
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/NeteaseMusic/UnblockNeteaseMusic-3.png" alt="UnblockNeteaseMusic-3.png" /></div>
 
 <p>将上面运行的 UnblockNeteaseMusic 项目停止。安装 goproxy：</p>
-<div class="highlight"><pre><span></span>Ctrl+C
+<div class="highlight"><pre><span></span><code>Ctrl+C
 curl -L https://raw.githubusercontent.com/snail007/goproxy/master/install_auto.sh | bash
-</pre></div>
-
+</code></pre></div>
 
 <p>安装 Screen 工具，用来在后台运行程序，避免关闭终端的同时程序停止</p>
-<div class="highlight"><pre><span></span>yum install screen
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>yum install screen
+</code></pre></div>
 
 <p>新建一个 screen</p>
-<div class="highlight"><pre><span></span>screen -S music
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>screen -S music
+</code></pre></div>
 
 <p>在 screen 下运行代理</p>
-<div class="highlight"><pre><span></span>node app.js &amp;
+<div class="highlight"><pre><span></span><code>node app.js &amp;
 # 如果使用自签证证书的话使用下面的命令
 node app.js -p 8080:443 &amp;
-</pre></div>
-
+</code></pre></div>
 
 <p>使用 goproxy 将 http/https 流量转为 socks5 流量，并添加 --disable-http 禁用 http 协议</p>
-<div class="highlight"><pre><span></span>proxy sps -S http -T tcp -P 127.0.0.1:8080 -t tcp -p :端口号 -h 加密方式 -j 密码 --disable-http
+<div class="highlight"><pre><span></span><code>proxy sps -S http -T tcp -P 127.0.0.1:8080 -t tcp -p :端口号 -h 加密方式 -j 密码 --disable-http
 # 如果使用自签证证书的话使用下面的命令，UnblockNeteaseMusic 项目的仓库里提供了一个证书，信不过作者的话可以使用 openssl 制作自己的证书
 proxy sps -S http -T tls -P 127.0.0.1:443 -t tcp -p :端口号 -C server.crt -K server.key -h 加密方式 -j 密码 --disable-http
-</pre></div>
-
+</code></pre></div>
 
 <p>程序运行成功后，使用 Ctrl+A+D 退出 screen。</p>
 <p>配置防火墙，如果买的服务器管理面板支持设置的话可以直接在面板上设置，如果不支持，那就使用系统自带的防火墙，将你设置的端口流量放行。之后再各个平台设置 Socks5 代理就可以了。</p>

@@ -165,9 +165,9 @@
 <li>GS(data segment): 数据段寄存器</li>
 </ul>
 <p><font color="#6495ED">3. 程序状态与控制寄存器(32 位，1 个)</font></p>
-<p>EFLAGS: 标志寄存器，EFLAGS 共 32 位，每一位都有意义，其值为 0(False) 或 1(True)。<br>
-<div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/reverse-engineering/EFLAGS.png" alt="EFLAGS" /></div><br>
-这些标志位的值大部分由系统指定，而可能受到指令或计算影响的标志位则会在调试工具中被展示，例如 OD 中就对下列标志位进行了直观的展示，其中 ZF、OF、CF，这三个标志位在逆向过程中最为重要，因为其可能影响了程序运行过程中的执行逻辑。</p>
+<p>EFLAGS: 标志寄存器，EFLAGS 共 32 位，每一位都有意义，其值为 0(False) 或 1(True)。  </p>
+<div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/reverse-engineering/EFLAGS.png" alt="EFLAGS" /></div>
+<p>这些标志位的值大部分由系统指定，而可能受到指令或计算影响的标志位则会在调试工具中被展示，例如 OD 中就对下列标志位进行了直观的展示，其中 ZF、OF、CF，这三个标志位在逆向过程中最为重要，因为其可能影响了程序运行过程中的执行逻辑。</p>
 <ul>
 <li>CF(进位标志位): 当执行一个加法或减法运算时，最高位产生进位或借位时，CF 值将被置为 1，否则为 0</li>
 <li>ZF(零标志位): 若当前运算结果为 0，则 ZF 为 1，否则为 0</li>
@@ -304,7 +304,8 @@ JMP 目的地址</p>
 </blockquote>
 </li>
 </ul>
-<p><div style="padding-inline-start: 40px">而段间转移的 CALL 指令等价于顺序执行下面的三条指令</div></p>
+<div style="padding-inline-start: 40px">而段间转移的 CALL 指令等价于顺序执行下面的三条指令</div>
+
 <ul>
 <li>
 <blockquote>

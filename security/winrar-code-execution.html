@@ -123,9 +123,8 @@
 <p><a href="https://github.com/droe/acefile">https://github.com/droe/acefile</a></p>
 </blockquote>
 <p>在终端执行下面的命令</p>
-<div class="highlight"><pre><span></span>python acefile.py --headers test.ace
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>python acefile.py --headers test.ace
+</code></pre></div>
 
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/winrar/WinRAR-Code-Execution-2.png" alt="WinRAR-Code-Execution-2" /></div>
 
@@ -148,15 +147,13 @@
 <p>到这里就基本了解了 ace 文件的头部信息，可以构造恶意的 ace 文件了。通过十六进制编辑器修改 filename 字段的值，然后根据 filename 字段长度修改前面的两个字节，再修改对应的 hdr_size，最后通过 acefile.py 计算出文件的校验值，修改 hdr_crc 对应位置数据即可成功创建恶意的 ace 文件。</p>
 <p><strong><em>漏洞复现</em></strong></p>
 <p>我使用的虚拟机环境为 64 位 Win7，开机启动文件夹的路径为</p>
-<div class="highlight"><pre><span></span>C:\Users\Administrator\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>C:\Users\Administrator\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup
+</code></pre></div>
 
 <p>现在想要实现用户在解压 test.ace 文件时，test.txt 会被恶意的解压到 Startup 文件夹，则需要将 test.ace 文件 header 头中 filename 字段值内的路径修改为 Win7 的启动文件夹路径，具体操作如下</p>
 <p>为方便操作，先新建一个十六进制文件，然后将恶意的 filename 粘进去，需要注意的是，这里的盘符要写两次，同时这里我将 test.txt 修改为了 virus.txt，方便与原文件进行区分：</p>
-<div class="highlight"><pre><span></span>C:\C:\Users\Administrator\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\virus.txt
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>C:\C:\Users\Administrator\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\virus.txt
+</code></pre></div>
 
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/winrar/WinRAR-Code-Execution-4.png" alt="WinRAR-Code-Execution-4" /></div>
 

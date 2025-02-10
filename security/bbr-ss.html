@@ -120,112 +120,98 @@
 <div style="color:red">由于 OpenVZ 虚拟化架构不支持定制内核，所以请先确认自己的 VPS 是 KVM 架构，并且系统为 CentOS 7</div>
 
 <p>首先更新系统版本</p>
-<div class="highlight"><pre><span></span>yum -y update
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>yum -y update
+</code></pre></div>
 
 <p>查看此时的系统版本号</p>
-<div class="highlight"><pre><span></span>cat /etc/redhat-release
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>cat /etc/redhat-release
+</code></pre></div>
 
 <p>目前的最新版本号是 7.4.1708 ，所以上面的命令执行完应该会有如下显示：</p>
-<div class="highlight"><pre><span></span>[root@CentOS7 ~]# cat /etc/redhat-release
-CentOS Linux release 7.4.1708 (Core)
-</pre></div>
-
+<div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">root@CentOS7 ~</span><span class="o">]</span><span class="err">#</span><span class="w"> </span><span class="n">cat</span><span class="w"> </span><span class="o">/</span><span class="n">etc</span><span class="o">/</span><span class="n">redhat</span><span class="o">-</span><span class="k">release</span>
+<span class="n">CentOS</span><span class="w"> </span><span class="n">Linux</span><span class="w"> </span><span class="k">release</span><span class="w"> </span><span class="mf">7.4.1708</span><span class="w"> </span><span class="p">(</span><span class="n">Core</span><span class="p">)</span>
+</code></pre></div>
 
 <p>安装 elrepo 并升级内核</p>
-<div class="highlight"><pre><span></span><span class="n">rpm</span> <span class="o">--</span><span class="kn">import</span> <span class="nn">https</span><span class="p">:</span><span class="o">//</span><span class="n">www</span><span class="o">.</span><span class="n">elrepo</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">RPM</span><span class="o">-</span><span class="n">GPG</span><span class="o">-</span><span class="n">KEY</span><span class="o">-</span><span class="n">elrepo</span><span class="o">.</span><span class="n">org</span>
+<div class="highlight"><pre><span></span><code><span class="n">rpm</span> <span class="o">--</span><span class="kn">import</span><span class="w"> </span><span class="nn">https</span><span class="p">:</span><span class="o">//</span><span class="n">www</span><span class="o">.</span><span class="n">elrepo</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">RPM</span><span class="o">-</span><span class="n">GPG</span><span class="o">-</span><span class="n">KEY</span><span class="o">-</span><span class="n">elrepo</span><span class="o">.</span><span class="n">org</span>
 <span class="n">rpm</span> <span class="o">-</span><span class="n">Uvh</span> <span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">www</span><span class="o">.</span><span class="n">elrepo</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">elrepo</span><span class="o">-</span><span class="n">release</span><span class="o">-</span><span class="mf">7.0</span><span class="o">-</span><span class="mf">2.</span><span class="n">el7</span><span class="o">.</span><span class="n">elrepo</span><span class="o">.</span><span class="n">noarch</span><span class="o">.</span><span class="n">rpm</span>
 <span class="n">yum</span> <span class="o">--</span><span class="n">enablerepo</span><span class="o">=</span><span class="n">elrepo</span><span class="o">-</span><span class="n">kernel</span> <span class="n">install</span> <span class="n">kernel</span><span class="o">-</span><span class="n">ml</span> <span class="o">-</span><span class="n">y</span>
-</pre></div>
+</code></pre></div>
 
-
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/ss/elrepo.png" alt="elrepo" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/ss/elrepo.png" alt="elrepo" /></div>
 
 <p>查看当前已安装的内核</p>
-<div class="highlight"><pre><span></span>egrep ^menuentry /etc/grub2.cfg | cut -f 2 -d \&#39;
-</pre></div>
+<div class="highlight"><pre><span></span><code>egrep ^menuentry /etc/grub2.cfg | cut -f 2 -d \&#39;
+</code></pre></div>
 
-
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/ss/menuentry_grub2.png" alt="menuentry_grub2" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/ss/menuentry_grub2.png" alt="menuentry_grub2" /></div>
 
 <p>从中找到新安装的内核，确定新内核的序号，序号如上图所示，从 0 开始计算。</p>
 <p>更新 grub 的配置文件，并重启系统，下面的第一条命令后面的数字就是新内核的序号，我这里是 0</p>
-<div class="highlight"><pre><span></span>grub2-set-default 0
+<div class="highlight"><pre><span></span><code>grub2-set-default 0
 reboot
-</pre></div>
+</code></pre></div>
 
+<p>此时系统会默认使用新的内核，如下图所示</p>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/ss/start.png" alt="start" /></div>
 
-<p>此时系统会默认使用新的内核，如下图所示
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/ss/start.png" alt="start" /></div></p>
 <p>但是这幅图正常情况下我们并看不到，所以在开机之后我们需要使用 uname -r 命令确定当前的内核版本。</p>
-<div class="highlight"><pre><span></span>[root@CentOS7 ~]# uname -r
-4.15.0-1.el7.elrepo.x86_64
-</pre></div>
-
+<div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">root@CentOS7 ~</span><span class="o">]</span><span class="err">#</span><span class="w"> </span><span class="n">uname</span><span class="w"> </span><span class="o">-</span><span class="n">r</span>
+<span class="mf">4.15.0</span><span class="o">-</span><span class="mf">1.</span><span class="n">el7</span><span class="p">.</span><span class="n">elrepo</span><span class="p">.</span><span class="n">x86_64</span>
+</code></pre></div>
 
 <p>确定使用了新版本的内核之后则可以开启 BBR，修改 /etc/sysctl.conf 文件</p>
-<div class="highlight"><pre><span></span>vi /etc/sysctl.conf
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>vi /etc/sysctl.conf
+</code></pre></div>
 
 <p>添加如下内容</p>
-<div class="highlight"><pre><span></span>net.core.default_qdisc = fq
+<div class="highlight"><pre><span></span><code>net.core.default_qdisc = fq
 net.ipv4.tcp_congestion_control = bbr
-</pre></div>
-
+</code></pre></div>
 
 <p>加载系统参数</p>
-<div class="highlight"><pre><span></span>sysctl -p
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>sysctl -p
+</code></pre></div>
 
 <p>输入下面的命令，如果返回结果中存在 bbr 算法，则说明已成功开启 BBR</p>
-<div class="highlight"><pre><span></span>[root@CentOS7 ~]# sysctl net.ipv4.tcp_available_congestion_control
-net.ipv4.tcp_available_congestion_control = reno cubic bbr
-</pre></div>
-
+<div class="highlight"><pre><span></span><code><span class="o">[</span><span class="n">root@CentOS7 ~</span><span class="o">]</span><span class="err">#</span><span class="w"> </span><span class="n">sysctl</span><span class="w"> </span><span class="n">net</span><span class="p">.</span><span class="n">ipv4</span><span class="p">.</span><span class="n">tcp_available_congestion_control</span>
+<span class="n">net</span><span class="p">.</span><span class="n">ipv4</span><span class="p">.</span><span class="n">tcp_available_congestion_control</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">reno</span><span class="w"> </span><span class="n">cubic</span><span class="w"> </span><span class="n">bbr</span>
+</code></pre></div>
 
 <p>接着就可以安装 Shadowsocks 了，由于最小化安装的 CentOS 系统内没有 pip 工具，所以还需要先安装 pip</p>
-<div class="highlight"><pre><span></span>yum install -y python-setuptools &amp;&amp; easy_install pip
-pip install shadowsocks
-</pre></div>
-
+<div class="highlight"><pre><span></span><code><span class="n">yum</span><span class="w"> </span><span class="n">install</span><span class="w"> </span><span class="o">-</span><span class="n">y</span><span class="w"> </span><span class="n">python</span><span class="o">-</span><span class="n">setuptools</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">easy_install</span><span class="w"> </span><span class="n">pip</span>
+<span class="n">pip</span><span class="w"> </span><span class="n">install</span><span class="w"> </span><span class="n">shadowsocks</span>
+</code></pre></div>
 
 <p>创建 Shadowsocks 的配置文件，名字随意，例如</p>
-<div class="highlight"><pre><span></span>vi /etc/shadowsocks/config.json
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>vi /etc/shadowsocks/config.json
+</code></pre></div>
 
 <p>添加以下内容到文件内，其中 server 要改成自己 VPS 的 IP 地址，server_port 改成 1024-65535 之间未被使用的任意数字，密码也设置为自己的</p>
-<div class="highlight"><pre><span></span>{
-    &quot;server&quot;:&quot;0.0.0.0&quot;,
-    &quot;server_port&quot;:9999,
-    &quot;local_address&quot;: &quot;127.0.0.1&quot;,
-    &quot;local_port&quot;:1080,
-    &quot;password&quot;:&quot;ChangeMe&quot;,
-    &quot;timeout&quot;:300,
-    &quot;method&quot;:&quot;aes-256-cfb&quot;,
-    &quot;fast_open&quot;: false
-}
-</pre></div>
-
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;server&quot;</span><span class="p">:</span><span class="s">&quot;0.0.0.0&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;server_port&quot;</span><span class="p">:</span><span class="mi">9999</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;local_address&quot;</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;127.0.0.1&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;local_port&quot;</span><span class="p">:</span><span class="mi">1080</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;password&quot;</span><span class="p">:</span><span class="s">&quot;ChangeMe&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;timeout&quot;</span><span class="p">:</span><span class="mi">300</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;method&quot;</span><span class="p">:</span><span class="s">&quot;aes-256-cfb&quot;</span><span class="p">,</span>
+<span class="w">    </span><span class="s">&quot;fast_open&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+<span class="p">}</span>
+</code></pre></div>
 
 <p>启动 Shadowsocks 服务</p>
-<div class="highlight"><pre><span></span>ssserver -c /etc/shadowsocks/config.json -d start
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>ssserver -c /etc/shadowsocks/config.json -d start
+</code></pre></div>
 
 <p>配置防火墙，允许 Shadowsocks 服务所在端口被访问</p>
-<div class="highlight"><pre><span></span># 端口改成自己的
+<div class="highlight"><pre><span></span><code># 端口改成自己的
 firewall-cmd --zone=public --add-port=9999/tcp --permanent
-</pre></div>
+</code></pre></div>
 
+<p>到这里使用 SS 客户端进行连接应该就可以了。下图为 YouTube 1080P 视频测试图</p>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/ss/youtube.gif" alt="youtube" /></div>
 
-<p>到这里使用 SS 客户端进行连接应该就可以了。下图为 YouTube 1080P 视频测试图
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/ss/youtube.gif" alt="youtube" /></div></p>
 <p>如果对速度不太满意，也可以参考 Shadowsocks 官方的优化方法</p>
 <blockquote>
 <p><a href="https://github.com/shadowsocks/shadowsocks/wiki/Optimizing-Shadowsocks">https://github.com/shadowsocks/shadowsocks/wiki/Optimizing-Shadowsocks</a></p>

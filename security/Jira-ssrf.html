@@ -148,22 +148,17 @@
 
 <p>跟入 fetch，这个方法是用来生成响应的。传入的 request 通过 buildHttpRequest 构造完整的 HTTP 请求，之后传入 contentFetcherFactory.fetch 方法获取响应。继续跟入，寻找处理 request 的方法</p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/Jira/contentFetcherFactory.png" alt="contentFetcherFactory" /></div>
-
 <p><br></p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/Jira/contentFetcherFactory_fetch.png" alt="contentFetcherFactory_fetch" /></div>
-
 <p><br></p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/Jira/super_fetch.png" alt="super_fetch" /></div>
-
 <p><br></p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/Jira/execute.png" alt="execute" /></div>
 
 <p>这里对 response 进行了赋值，说明请求流程在 execute 方法中</p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/Jira/ShindigApacheClientAdapter.png" alt="ShindigApacheClientAdapter" /></div>
-
 <p><br></p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/Jira/mapResponse.png" alt="mapResponse" /></div>
-
 <p><br></p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/Jira/HR_execute.png" alt="HR_execute" /></div>
 
@@ -172,7 +167,6 @@
 
 <p>跟进 whiltelist.allows 方法</p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/Jira/allows.png" alt="allows" /></div>
-
 <p><br></p>
 <div align="center"><img class="img-responsive" src="https://jenisec.nos-eastchina1.126.net/Jira/fin_allows.png" alt="fin_allows" /></div>
 

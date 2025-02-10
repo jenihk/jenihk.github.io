@@ -115,64 +115,63 @@
 <p>阿里对自家的云产品基本都提供了API接口，而且为API提供了相应的访问工具，也就是SDK。阿里云SDK支持多种主流语言，例如Java、Python、C#、PHP等。阿里虽然提供了SDK，但依然对API所使用的签名算法进行了详细说明，以方便有特殊要求的用户在自己的项目中更好的使用阿里云API。</p>
 <p>阿里云 API 所使用的签名算法看起来不难，但是在实现时却遇到了许多小问题，而且当签名结果存在问题时，服务器返回的错误信息只有 "Specified signature is not matched with our calculation." ，所以也不太好查找到底错误在哪。经过反复尝试，终于成功解决了所有问题，这里记录一下。</p>
 <p><strong><em>阿里云签名机制官方说明</em></strong></p>
-<div class="highlight"><pre><span></span>1 使用请求参数构造规范化的请求字符串（Canonicalized Query String）
+<div class="highlight"><pre><span></span><code><span class="mf">1</span><span class="w"> </span><span class="n">使用请求参数构造规范化的请求字符串</span><span class="err">（</span><span class="n">Canonicalized</span><span class="w"> </span><span class="n">Query</span><span class="w"> </span><span class="n">String</span><span class="err">）</span>
 
-1-1 参数排序。 按照参数名称的字典顺序对请求中所有的请求参数（包括“公共请求参数”和接口的自定义参数，但不能包括“公共请求参数”中提到的 Signature 参数本身）进行排序。注：当使用 GET 方法提交请求时，这些参数就是请求 URI 中的参数部分（即 URI 中“?”之后由“&amp;”连接的部分）。
+<span class="mf">1</span><span class="o">-</span><span class="mf">1</span><span class="w"> </span><span class="n">参数排序</span><span class="err">。</span><span class="w"> </span><span class="n">按照参数名称的字典顺序对请求中所有的请求参数</span><span class="err">（</span><span class="n">包括</span><span class="err">“</span><span class="n">公共请求参数</span><span class="err">”</span><span class="n">和接口的自定义参数</span><span class="err">，</span><span class="n">但不能包括</span><span class="err">“</span><span class="n">公共请求参数</span><span class="err">”</span><span class="n">中提到的</span><span class="w"> </span><span class="n">Signature</span><span class="w"> </span><span class="n">参数本身</span><span class="err">）</span><span class="n">进行排序</span><span class="err">。</span><span class="n">注</span><span class="err">：</span><span class="n">当使用</span><span class="w"> </span><span class="kr">GET</span><span class="w"> </span><span class="n">方法提交请求时</span><span class="err">，</span><span class="n">这些参数就是请求</span><span class="w"> </span><span class="n">URI</span><span class="w"> </span><span class="n">中的参数部分</span><span class="err">（</span><span class="n">即</span><span class="w"> </span><span class="n">URI</span><span class="w"> </span><span class="n">中</span><span class="err">“?”</span><span class="n">之后由</span><span class="err">“&amp;”</span><span class="n">连接的部分</span><span class="err">）。</span>
 
-1-2 参数编码。 对排序之后的请求参数的名称和值分别用UTF-8字符集进行URL编码。编码的规则如下：
+<span class="mf">1</span><span class="o">-</span><span class="mf">2</span><span class="w"> </span><span class="n">参数编码</span><span class="err">。</span><span class="w"> </span><span class="n">对排序之后的请求参数的名称和值分别用UTF</span><span class="o">-</span><span class="mf">8</span><span class="n">字符集进行URL编码</span><span class="err">。</span><span class="n">编码的规则如下</span><span class="err">：</span>
 
-1-2-1 对于字符 A-Z、a-z、0-9 以及字符“-”、“_”、“.”、“~”不编码；
+<span class="mf">1</span><span class="o">-</span><span class="mf">2</span><span class="o">-</span><span class="mf">1</span><span class="w"> </span><span class="n">对于字符</span><span class="w"> </span><span class="n">A</span><span class="o">-</span><span class="n">Z</span><span class="err">、</span><span class="n">a</span><span class="o">-</span><span class="n">z</span><span class="err">、</span><span class="mf">0</span><span class="o">-</span><span class="mf">9</span><span class="w"> </span><span class="n">以及字符</span><span class="err">“</span><span class="o">-</span><span class="err">”、“</span><span class="n">_</span><span class="err">”、“</span><span class="mf">.</span><span class="err">”、“~”</span><span class="n">不编码</span><span class="err">；</span>
 
-1-2-2 对于其他字符编码成 “%XY” 的格式，其中 XY 是字符对应 ASCII 码的 16 进制表示。比如英文的双引号（”）对应的编码就是 %22
+<span class="mf">1</span><span class="o">-</span><span class="mf">2</span><span class="o">-</span><span class="mf">2</span><span class="w"> </span><span class="n">对于其他字符编码成</span><span class="w"> </span><span class="err">“%</span><span class="n">XY</span><span class="err">”</span><span class="w"> </span><span class="n">的格式</span><span class="err">，</span><span class="n">其中</span><span class="w"> </span><span class="n">XY</span><span class="w"> </span><span class="n">是字符对应</span><span class="w"> </span><span class="nb">ASC</span><span class="n">II</span><span class="w"> </span><span class="n">码的</span><span class="w"> </span><span class="mf">16</span><span class="w"> </span><span class="n">进制表示</span><span class="err">。</span><span class="n">比如英文的双引号</span><span class="err">（”）</span><span class="n">对应的编码就是</span><span class="w"> </span><span class="err">%</span><span class="mf">22</span>
 
-1-2-3 对于扩展的 UTF-8 字符，编码成 “%XY%ZA…” 的格式；
+<span class="mf">1</span><span class="o">-</span><span class="mf">2</span><span class="o">-</span><span class="mf">3</span><span class="w"> </span><span class="n">对于扩展的</span><span class="w"> </span><span class="n">UTF</span><span class="o">-</span><span class="mf">8</span><span class="w"> </span><span class="n">字符</span><span class="err">，</span><span class="n">编码成</span><span class="w"> </span><span class="err">“%</span><span class="n">XY%ZA</span><span class="err">…”</span><span class="w"> </span><span class="n">的格式</span><span class="err">；</span>
 
-1-2-4 需要说明的是英文空格（ ）要被编码是 %20，而不是加号（+）。
+<span class="mf">1</span><span class="o">-</span><span class="mf">2</span><span class="o">-</span><span class="mf">4</span><span class="w"> </span><span class="n">需要说明的是英文空格</span><span class="err">（</span><span class="w"> </span><span class="err">）</span><span class="n">要被编码是</span><span class="w"> </span><span class="err">%</span><span class="mf">20</span><span class="err">，</span><span class="n">而不是加号</span><span class="err">（</span><span class="o">+</span><span class="err">）。</span>
 
-注：该编码方式和一般采用的“application/x-www-form-urlencoded” MIME格式编码算法(比如Java标准库中的 java.net.URLEncoder的实现) 相似, 但又有所不同。 实现时, 可以先用标准库的方式进行编码, 然后把编码后的字符串中加号（+）替换成 %20、星号（*）替换成 %2A、%7E 替换回波浪号（~），即可得到上述规则描述的编码字符串。这个算法可以用下面的percentEncode方法来实现：
+<span class="n">注</span><span class="err">：</span><span class="n">该编码方式和一般采用的</span><span class="err">“</span><span class="n">application</span><span class="o">/</span><span class="n">x</span><span class="o">-</span><span class="n">www</span><span class="o">-</span><span class="kr">for</span><span class="n">m</span><span class="o">-</span><span class="n">urlencoded</span><span class="err">”</span><span class="w"> </span><span class="n">MIME格式编码算法</span><span class="p">(</span><span class="n">比如Java标准库中的</span><span class="w"> </span><span class="n">java</span><span class="mf">.</span><span class="n">net</span><span class="mf">.</span><span class="n">URLEncoder的实现</span><span class="p">)</span><span class="w"> </span><span class="n">相似</span><span class="p">,</span><span class="w"> </span><span class="n">但又有所不同</span><span class="err">。</span><span class="w"> </span><span class="n">实现时</span><span class="p">,</span><span class="w"> </span><span class="n">可以先用标准库的方式进行编码</span><span class="p">,</span><span class="w"> </span><span class="n">然后把编码后的字符串中加号</span><span class="err">（</span><span class="o">+</span><span class="err">）</span><span class="n">替换成</span><span class="w"> </span><span class="err">%</span><span class="mf">20</span><span class="err">、</span><span class="n">星号</span><span class="err">（</span><span class="o">*</span><span class="err">）</span><span class="n">替换成</span><span class="w"> </span><span class="err">%</span><span class="mf">2</span><span class="n">A</span><span class="err">、%</span><span class="mf">7</span><span class="n">E</span><span class="w"> </span><span class="n">替换回波浪号</span><span class="err">（~），</span><span class="n">即可得到上述规则描述的编码字符串</span><span class="err">。</span><span class="n">这个算法可以用下面的percentEncode方法来实现</span><span class="err">：</span>
 
-private static final String ENCODING = &quot;UTF-8&quot;;
-private static String percentEncode(String value) throws UnsupportedEncodingException {
-    return value != null ? URLEncoder.encode(value, ENCODING).replace(&quot;+&quot;, &quot;%20&quot;).replace(&quot;*&quot;, &quot;%2A&quot;).replace(&quot;%7E&quot;, &quot;~&quot;) : null;
-}
+<span class="n">private</span><span class="w"> </span><span class="n">static</span><span class="w"> </span><span class="n">final</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">ENCODING</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;UTF-8&quot;</span><span class="p">;</span>
+<span class="n">private</span><span class="w"> </span><span class="n">static</span><span class="w"> </span><span class="n">String</span><span class="w"> </span><span class="n">percentEncode</span><span class="p">(</span><span class="n">String</span><span class="w"> </span><span class="nb">val</span><span class="n">ue</span><span class="p">)</span><span class="w"> </span><span class="n">throws</span><span class="w"> </span><span class="n">UnsupportedEncodingException</span><span class="w"> </span><span class="err">{</span>
+<span class="w">    </span><span class="kr">return</span><span class="w"> </span><span class="nb">val</span><span class="n">ue</span><span class="w"> </span><span class="err">!</span><span class="o">=</span><span class="w"> </span><span class="n">null</span><span class="w"> </span><span class="err">?</span><span class="w"> </span><span class="n">URLEncoder</span><span class="mf">.</span><span class="n">encode</span><span class="p">(</span><span class="nb">val</span><span class="n">ue</span><span class="p">,</span><span class="w"> </span><span class="n">ENCODING</span><span class="p">)</span><span class="mf">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&quot;+&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;%20&quot;</span><span class="p">)</span><span class="mf">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&quot;*&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;%2A&quot;</span><span class="p">)</span><span class="mf">.</span><span class="n">replace</span><span class="p">(</span><span class="s">&quot;%7E&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;~&quot;</span><span class="p">)</span><span class="w"> </span><span class="p">:</span><span class="w"> </span><span class="n">null</span><span class="p">;</span>
+<span class="err">}</span>
 
-1-3 将编码后的参数名称和值用英文等号（=）进行连接。
+<span class="mf">1</span><span class="o">-</span><span class="mf">3</span><span class="w"> </span><span class="n">将编码后的参数名称和值用英文等号</span><span class="err">（</span><span class="o">=</span><span class="err">）</span><span class="n">进行连接</span><span class="err">。</span>
 
-1-4 再把英文等号连接得到的字符串按参数名称的字典顺序依次使用&amp;符号连接，即得到规范化请求字符串。
+<span class="mf">1</span><span class="o">-</span><span class="mf">4</span><span class="w"> </span><span class="n">再把英文等号连接得到的字符串按参数名称的字典顺序依次使用</span><span class="err">&amp;</span><span class="n">符号连接</span><span class="err">，</span><span class="n">即得到规范化请求字符串</span><span class="err">。</span>
 
-2 将上一步构造的规范化字符串按照下面的规则构造成待签名的字符串：
+<span class="mf">2</span><span class="w"> </span><span class="n">将上一步构造的规范化字符串按照下面的规则构造成待签名的字符串</span><span class="err">：</span>
 
-StringToSign= HTTPMethod + “&amp;” + percentEncode(“/”) + ”&amp;” + percentEncode(CanonicalizedQueryString)
+<span class="n">StringToSign</span><span class="o">=</span><span class="w"> </span><span class="n">HTTPMethod</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="err">“&amp;”</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">percentEncode</span><span class="p">(</span><span class="err">“</span><span class="o">/</span><span class="err">”</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="err">”&amp;”</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">percentEncode</span><span class="p">(</span><span class="n">CanonicalizedQueryString</span><span class="p">)</span>
 
-其中 HTTPMethod 是提交请求用的 HTTP 方法，比如 GET。
+<span class="n">其中</span><span class="w"> </span><span class="n">HTTPMethod</span><span class="w"> </span><span class="n">是提交请求用的</span><span class="w"> </span><span class="n">HTTP</span><span class="w"> </span><span class="n">方法</span><span class="err">，</span><span class="n">比如</span><span class="w"> </span><span class="kr">GET</span><span class="err">。</span>
 
-percentEncode(“/”) 是按照 1-2 中描述的 URL 编码规则对字符 “/” 进行编码得到的值，即 “%2F”。
+<span class="n">percentEncode</span><span class="p">(</span><span class="err">“</span><span class="o">/</span><span class="err">”</span><span class="p">)</span><span class="w"> </span><span class="n">是按照</span><span class="w"> </span><span class="mf">1</span><span class="o">-</span><span class="mf">2</span><span class="w"> </span><span class="n">中描述的</span><span class="w"> </span><span class="n">URL</span><span class="w"> </span><span class="n">编码规则对字符</span><span class="w"> </span><span class="err">“</span><span class="o">/</span><span class="err">”</span><span class="w"> </span><span class="n">进行编码得到的值</span><span class="err">，</span><span class="n">即</span><span class="w"> </span><span class="err">“%</span><span class="mf">2</span><span class="n">F</span><span class="err">”。</span>
 
-percentEncode(CanonicalizedQueryString) 是对第 1 步中构造的规范化请求字符串按 1-2 中描述的 URL 编码规则编码后得到的字符串。
+<span class="n">percentEncode</span><span class="p">(</span><span class="n">CanonicalizedQueryString</span><span class="p">)</span><span class="w"> </span><span class="n">是对第</span><span class="w"> </span><span class="mf">1</span><span class="w"> </span><span class="n">步中构造的规范化请求字符串按</span><span class="w"> </span><span class="mf">1</span><span class="o">-</span><span class="mf">2</span><span class="w"> </span><span class="n">中描述的</span><span class="w"> </span><span class="n">URL</span><span class="w"> </span><span class="n">编码规则编码后得到的字符串</span><span class="err">。</span>
 
-3 按照 RFC2104 的定义，计算待签名字符串StringToSign的 HMAC 值。注意：计算签名时使用的 Key 就是用户持有的Access Key Secret并加上一个 “&amp;” 字符(ASCII:38)，使用的哈希算法是 SHA1。
+<span class="mf">3</span><span class="w"> </span><span class="n">按照</span><span class="w"> </span><span class="n">RFC2104</span><span class="w"> </span><span class="n">的定义</span><span class="err">，</span><span class="n">计算待签名字符串StringToSign的</span><span class="w"> </span><span class="n">HMAC</span><span class="w"> </span><span class="n">值</span><span class="err">。</span><span class="n">注意</span><span class="err">：</span><span class="n">计算签名时使用的</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="n">就是用户持有的Access</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="n">Secret并加上一个</span><span class="w"> </span><span class="err">“&amp;”</span><span class="w"> </span><span class="n">字符</span><span class="p">(</span><span class="nb">ASC</span><span class="n">II</span><span class="p">:</span><span class="mf">38</span><span class="p">)</span><span class="err">，</span><span class="n">使用的哈希算法是</span><span class="w"> </span><span class="n">SHA1</span><span class="err">。</span>
 
-4 按照 Base64 编码规则把上面的 HMAC 值编码成字符串，即得到签名值（Signature）。
+<span class="mf">4</span><span class="w"> </span><span class="n">按照</span><span class="w"> </span><span class="n">Base64</span><span class="w"> </span><span class="n">编码规则把上面的</span><span class="w"> </span><span class="n">HMAC</span><span class="w"> </span><span class="n">值编码成字符串</span><span class="err">，</span><span class="n">即得到签名值</span><span class="err">（</span><span class="n">Signature</span><span class="err">）。</span>
 
-5 将得到的签名值作为Signature参数添加到请求参数中，即完成对请求签名的过程。
+<span class="mf">5</span><span class="w"> </span><span class="n">将得到的签名值作为Signature参数添加到请求参数中</span><span class="err">，</span><span class="n">即完成对请求签名的过程</span><span class="err">。</span>
 
-注意：得到的签名值在作为最后的请求参数值提交给ECS服务器的时候，要和其他参数一样，按照RFC3986的规则进行 URL 编码。 以 checkDomain 为例，假设使用的Access Key Id是 “testid”，Access Key Secret是 “testsecret”。 那么签名前的请求 URL 为：
+<span class="n">注意</span><span class="err">：</span><span class="n">得到的签名值在作为最后的请求参数值提交给ECS服务器的时候</span><span class="err">，</span><span class="n">要和其他参数一样</span><span class="err">，</span><span class="n">按照RFC3986的规则进行</span><span class="w"> </span><span class="n">URL</span><span class="w"> </span><span class="n">编码</span><span class="err">。</span><span class="w"> </span><span class="n">以</span><span class="w"> </span><span class="n">checkDomain</span><span class="w"> </span><span class="n">为例</span><span class="err">，</span><span class="n">假设使用的Access</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="n">Id是</span><span class="w"> </span><span class="err">“</span><span class="n">testid</span><span class="err">”，</span><span class="n">Access</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="n">Secret是</span><span class="w"> </span><span class="err">“</span><span class="n">testsecret</span><span class="err">”。</span><span class="w"> </span><span class="n">那么签名前的请求</span><span class="w"> </span><span class="n">URL</span><span class="w"> </span><span class="n">为</span><span class="err">：</span>
 
-http://domain.aliyuncs.com/?TimeStamp=2016-05-19T09:06:05Z&amp;Format=JSON&amp;AccessKeyId=testid&amp;Action=CheckDomain&amp;SignatureMethod=HMAC-SHA1&amp;SignatureNonce=5033a7d9-dfeb-417d-9fdf-13459fe90c1a&amp;Version=2016-05-11&amp;SignatureVersion=1.0
+<span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">domain</span><span class="mf">.</span><span class="n">aliyuncs</span><span class="mf">.</span><span class="n">com</span><span class="o">/</span><span class="err">?</span><span class="n">TimeStamp</span><span class="o">=</span><span class="mf">2016</span><span class="o">-</span><span class="mf">05</span><span class="o">-</span><span class="mf">19</span><span class="n">T09</span><span class="p">:</span><span class="mf">06</span><span class="p">:</span><span class="mf">05</span><span class="n">Z</span><span class="err">&amp;</span><span class="kr">For</span><span class="n">mat</span><span class="o">=</span><span class="n">JSON</span><span class="err">&amp;</span><span class="n">AccessKeyId</span><span class="o">=</span><span class="n">testid</span><span class="err">&amp;</span><span class="n">Action</span><span class="o">=</span><span class="n">CheckDomain</span><span class="err">&amp;</span><span class="n">SignatureMethod</span><span class="o">=</span><span class="n">HMAC</span><span class="o">-</span><span class="n">SHA1</span><span class="err">&amp;</span><span class="n">SignatureNonce</span><span class="o">=</span><span class="mf">5033</span><span class="n">a7d9</span><span class="o">-</span><span class="n">dfeb</span><span class="o">-</span><span class="mf">417</span><span class="n">d</span><span class="o">-</span><span class="mf">9</span><span class="n">fdf</span><span class="o">-</span><span class="mf">13459</span><span class="n">fe90c1a</span><span class="err">&amp;</span><span class="n">Version</span><span class="o">=</span><span class="mf">2016</span><span class="o">-</span><span class="mf">05</span><span class="o">-</span><span class="mf">11</span><span class="err">&amp;</span><span class="n">SignatureVersion</span><span class="o">=</span><span class="mf">1.0</span>
 
-而计算得到的待签名字符串 StringToSign 为：
+<span class="n">而计算得到的待签名字符串</span><span class="w"> </span><span class="n">StringToSign</span><span class="w"> </span><span class="n">为</span><span class="err">：</span>
 
-GET&amp;%2F&amp;AccessKeyId%3Dtestid%26Action%3DCheckDomain%26Format%3DJSON%26SignatureMethod%3DHMAC-SHA1%26SignatureNonce%3D5033a7d9-dfeb-417d-9fdf-13459fe90c1a%26SignatureVersion%3D1.0%26TimeStamp%3D2016-05-19T09%253A06%253A05Z%26Version%3D2016-05-11
+<span class="kr">GET</span><span class="err">&amp;%</span><span class="mf">2</span><span class="n">F</span><span class="err">&amp;</span><span class="n">AccessKeyId%</span><span class="mf">3</span><span class="n">Dtestid%</span><span class="mf">26</span><span class="n">Action%</span><span class="mf">3</span><span class="n">DCheckDomain%</span><span class="mf">26</span><span class="kr">For</span><span class="n">mat%</span><span class="mf">3</span><span class="n">DJSON%</span><span class="mf">26</span><span class="n">SignatureMethod%</span><span class="mf">3</span><span class="n">DHMAC</span><span class="o">-</span><span class="n">SHA1%</span><span class="mf">26</span><span class="n">SignatureNonce%</span><span class="mf">3</span><span class="n">D5033a7d9</span><span class="o">-</span><span class="n">dfeb</span><span class="o">-</span><span class="mf">417</span><span class="n">d</span><span class="o">-</span><span class="mf">9</span><span class="n">fdf</span><span class="o">-</span><span class="mf">13459</span><span class="n">fe90c1a%</span><span class="mf">26</span><span class="n">SignatureVersion%</span><span class="mf">3</span><span class="n">D1</span><span class="mf">.0</span><span class="err">%</span><span class="mf">26</span><span class="n">TimeStamp%</span><span class="mf">3</span><span class="n">D2016</span><span class="o">-</span><span class="mf">05</span><span class="o">-</span><span class="mf">19</span><span class="n">T09%</span><span class="mf">253</span><span class="n">A06%</span><span class="mf">253</span><span class="n">A05Z%</span><span class="mf">26</span><span class="n">Version%</span><span class="mf">3</span><span class="n">D2016</span><span class="o">-</span><span class="mf">05</span><span class="o">-</span><span class="mf">11</span>
 
-因为Access Key Secret 是 “testsecret”，所以用于计算 HMAC 的 Key 为 “testsecret&amp;”，计算得到的签名值是：
+<span class="n">因为Access</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="n">Secret</span><span class="w"> </span><span class="n">是</span><span class="w"> </span><span class="err">“</span><span class="n">testsecret</span><span class="err">”，</span><span class="n">所以用于计算</span><span class="w"> </span><span class="n">HMAC</span><span class="w"> </span><span class="n">的</span><span class="w"> </span><span class="n">Key</span><span class="w"> </span><span class="n">为</span><span class="w"> </span><span class="err">“</span><span class="n">testsecret</span><span class="err">&amp;”，</span><span class="n">计算得到的签名值是</span><span class="err">：</span>
 
-WXkgFH4ymmnCjSUM65f6I1n7%2FUs=
+<span class="n">WXkgFH4ymmnCjSUM65f6I1n7%</span><span class="mf">2</span><span class="n">FUs</span><span class="o">=</span>
 
-将签名作为Signature参数加入到URL请求中， 得到最后的URL 为：
+<span class="n">将签名作为Signature参数加入到URL请求中</span><span class="err">，</span><span class="w"> </span><span class="n">得到最后的URL</span><span class="w"> </span><span class="n">为</span><span class="err">：</span>
 
-http://domain.aliyuncs.com/?Format=JSON&amp;AccessKeyId=testid&amp;Action=CheckDomain&amp;SignatureMethod=HMAC-SHA1&amp;RegionId=cn-hangzhou&amp;DomainName=abc.com&amp;SignatureNonce=5033a7d9-dfeb-417d-9fdf-13459fe90c1a&amp;SignatureVersion=1.0&amp;Version=2016-05-11&amp;Signature=WXkgFH4ymmnCjSUM65f6I1n7%2FUs%3D&amp;Timestamp=2016-05-19T09%3A06%3A05Z
-</pre></div>
-
+<span class="n">http</span><span class="p">:</span><span class="o">//</span><span class="n">domain</span><span class="mf">.</span><span class="n">aliyuncs</span><span class="mf">.</span><span class="n">com</span><span class="o">/</span><span class="err">?</span><span class="kr">For</span><span class="n">mat</span><span class="o">=</span><span class="n">JSON</span><span class="err">&amp;</span><span class="n">AccessKeyId</span><span class="o">=</span><span class="n">testid</span><span class="err">&amp;</span><span class="n">Action</span><span class="o">=</span><span class="n">CheckDomain</span><span class="err">&amp;</span><span class="n">SignatureMethod</span><span class="o">=</span><span class="n">HMAC</span><span class="o">-</span><span class="n">SHA1</span><span class="err">&amp;</span><span class="n">RegionId</span><span class="o">=</span><span class="n">cn</span><span class="o">-</span><span class="n">hangzhou</span><span class="err">&amp;</span><span class="n">DomainName</span><span class="o">=</span><span class="n">abc</span><span class="mf">.</span><span class="n">com</span><span class="err">&amp;</span><span class="n">SignatureNonce</span><span class="o">=</span><span class="mf">5033</span><span class="n">a7d9</span><span class="o">-</span><span class="n">dfeb</span><span class="o">-</span><span class="mf">417</span><span class="n">d</span><span class="o">-</span><span class="mf">9</span><span class="n">fdf</span><span class="o">-</span><span class="mf">13459</span><span class="n">fe90c1a</span><span class="err">&amp;</span><span class="n">SignatureVersion</span><span class="o">=</span><span class="mf">1.0</span><span class="err">&amp;</span><span class="n">Version</span><span class="o">=</span><span class="mf">2016</span><span class="o">-</span><span class="mf">05</span><span class="o">-</span><span class="mf">11</span><span class="err">&amp;</span><span class="n">Signature</span><span class="o">=</span><span class="n">WXkgFH4ymmnCjSUM65f6I1n7%</span><span class="mf">2</span><span class="n">FUs%</span><span class="mf">3</span><span class="n">D</span><span class="err">&amp;</span><span class="n">Timestamp</span><span class="o">=</span><span class="mf">2016</span><span class="o">-</span><span class="mf">05</span><span class="o">-</span><span class="mf">19</span><span class="n">T09%</span><span class="mf">3</span><span class="n">A06%</span><span class="mf">3</span><span class="n">A05Z</span>
+</code></pre></div>
 
 <p><strong><em>阿里云签名机制的 PYTHON 实现</em></strong></p>
 <p>使用阿里云 API 时，需要在请求中添加各种参数，包括一些必须的公共参数和接口的自定义参数。以 whois 查询为例，请求中需要包含的自定义参数为：</p>
@@ -181,35 +180,32 @@ http://domain.aliyuncs.com/?Format=JSON&amp;AccessKeyId=testid&amp;Action=CheckD
 DomainName=  </p>
 </blockquote>
 <p>公共参数时每个请求里都必须包含的</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/aliyun/params.png" alt="params" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/aliyun/params.png" alt="params" /></div>
 
 <p>这些参数中有些值是固定的，所以可以直接定义一个字典：</p>
-<div class="highlight"><pre><span></span>PARAMETERS = {
+<div class="highlight"><pre><span></span><code>PARAMETERS = {
         &#39;Action&#39;: &#39;GetWhoisInfo&#39;,
         &#39;Format&#39;: &#39;JSON&#39;,
         &#39;SignatureMethod&#39;: &#39;HMAC-SHA1&#39;,
         &#39;SignatureVersion&#39;: &#39;1.0&#39;,
         &#39;Version&#39;: &#39;2016-05-11&#39;
 }
-</pre></div>
-
+</code></pre></div>
 
 <p>对于剩下的参数，DomainName 可以作为脚本的输入，AccessKeyId 是阿里云颁发给用户的，在用户自己的控制台可以查看，SignatureMethod 是一串随机数，只要保证和之前的请求不一样就可以，这个随机值可以自己编写函数生成，也可以使用 uuid 模块进行生成，如下：</p>
-<div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">uuid</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
 
 <span class="n">SignatureMethod</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">uuid</span><span class="o">.</span><span class="n">uuid1</span><span class="p">())</span>
-</pre></div>
-
+</code></pre></div>
 
 <p>Timestamp 参数为 UTC 时间戳：</p>
-<div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">time</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 
 <span class="n">Timestamp</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="s2">&quot;%Y-%m-</span><span class="si">%d</span><span class="s2">T%H:%M:%SZ&quot;</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">gmtime</span><span class="p">())</span>
-</pre></div>
-
+</code></pre></div>
 
 <p>这样就只剩下 Signature 一个参数了，这个参数相对复杂，需要按照上面提供的阿里云签名机制说明，一步一步生成。假设我们在某一时刻想要查询 google.com 的 whois 信息，那么我们请求中除去 Signature 外的所有参数为：</p>
-<div class="highlight"><pre><span></span>PARAMETERS = {
+<div class="highlight"><pre><span></span><code>PARAMETERS = {
     &quot;AccessKeyId&quot;: &quot;LTxxxxxxxxxxxxp8&quot;,
     &quot;Action&quot;: &quot;GetWhoisInfo&quot;,
     &quot;DomainName&quot;: &quot;google.com&quot;,
@@ -220,57 +216,50 @@ DomainName=  </p>
     &quot;Timestamp&quot;: &quot;2017-10-11T08:47:16Z&quot;,
     &quot;Version&quot;: &quot;2016-05-11&quot;
 }
-</pre></div>
-
+</code></pre></div>
 
 <p>首先对所有参数进行排序：</p>
-<div class="highlight"><pre><span></span>list_params = sorted(PARAMETERS.iteritems(), key=lambda x: x[0])
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>list_params = sorted(PARAMETERS.iteritems(), key=lambda x: x[0])
+</code></pre></div>
 
 <p>将排序后的参数使用 "=" 和 "&amp;" 拼接成 URL格式，之后使用 UTF-8 字符集进行 URL 编码，阿里云的签名说明中提供了 JAVA 语言的编码方法，将该方法使用 PYTHON 语法改写：</p>
-<div class="highlight"><pre><span></span>encode_str = urllib.urlencode(list_params)
+<div class="highlight"><pre><span></span><code>encode_str = urllib.urlencode(list_params)
 if sys.stdin.encoding is None:
     res = urllib.quote(encode_str.decode(&#39;cp936&#39;).encode(&#39;utf8&#39;), safe=&#39;-_.~&#39;)
 else:
     res = urllib.quote(encode_str.decode(sys.stdin.encoding).encode(&#39;utf8&#39;), safe=&#39;-_.~&#39;)
 res = res.replace(&quot;+&quot;, &quot;%20&quot;).replace(&quot;*&quot;, &quot;%2A&quot;).replace(&quot;%7E&quot;, &quot;~&quot;)
-</pre></div>
-
+</code></pre></div>
 
 <p>在编码后的 URL 参数前添加 'GET&amp;%2F&amp;'</p>
-<div class="highlight"><pre><span></span>StringToSign = &#39;GET&amp;%2F&amp;&#39; + res
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>StringToSign = &#39;GET&amp;%2F&amp;&#39; + res
+</code></pre></div>
 
 <p>使用 hmac-sha1 算法对上面得到的请求 URL 进行签名,计算签名时需提供 Access Key Secret，需要注意的是，Access Key Secret后面要添加一个 "&amp;" 符。再将得到的结果进行 Base64 编码，如下：</p>
-<div class="highlight"><pre><span></span>SignedString = base64.b64encode(hmac.new(dHxxxxxxxxxxxxxxxxxxxxxxxxxxTp&amp;, StringToSign, hashlib.sha1).digest()).rstrip()
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>SignedString = base64.b64encode(hmac.new(dHxxxxxxxxxxxxxxxxxxxxxxxxxxTp&amp;, StringToSign, hashlib.sha1).digest()).rstrip()
+</code></pre></div>
 
 <p>得到签名后的值后，将这个值添加到 PARAMETERS 中</p>
-<div class="highlight"><pre><span></span>PARAMETERS[&#39;Signature&#39;] = SignedString
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>PARAMETERS[&#39;Signature&#39;] = SignedString
+</code></pre></div>
 
 <p>然后重新将 PARAMETERS 拼接成 URL，并添加到接口的请求域名后面：</p>
-<div class="highlight"><pre><span></span>url = &#39;https://domain.aliyuncs.com/?&#39; + urllib.urlencode(PARAMETERS)
-</pre></div>
-
+<div class="highlight"><pre><span></span><code>url = &#39;https://domain.aliyuncs.com/?&#39; + urllib.urlencode(PARAMETERS)
+</code></pre></div>
 
 <p>之后再请求这个 URL,页面相应的内容也就是 google.com 的 whois 查询信息了。</p>
 <p><strong><em>阿里云 Whois 查询完整脚本</em></strong></p>
-<div class="highlight"><pre><span></span><span class="c1"># -*- coding:utf-8 -*-</span>
+<div class="highlight"><pre><span></span><code><span class="c1"># -*- coding:utf-8 -*-</span>
 
-<span class="kn">import</span> <span class="nn">time</span>
-<span class="kn">import</span> <span class="nn">uuid</span>
-<span class="kn">import</span> <span class="nn">sys</span>
-<span class="kn">import</span> <span class="nn">hmac</span>
-<span class="kn">import</span> <span class="nn">hashlib</span>
-<span class="kn">import</span> <span class="nn">base64</span>
-<span class="kn">import</span> <span class="nn">urllib</span>
-<span class="kn">import</span> <span class="nn">urllib2</span>
-<span class="kn">import</span> <span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hmac</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">urllib2</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 <span class="c1"># 阿里云申请的 Access Key ID 和 Access Key Secret</span>
 <span class="n">API_ID</span> <span class="o">=</span> <span class="s1">&#39;&#39;</span>
@@ -286,15 +275,15 @@ res = res.replace(&quot;+&quot;, &quot;%20&quot;).replace(&quot;*&quot;, &quot;%
 <span class="p">}</span>
 
 <span class="c1"># 格式化输出 json 数据</span>
-<span class="k">def</span> <span class="nf">printer</span><span class="p">(</span><span class="n">string</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">printer</span><span class="p">(</span><span class="n">string</span><span class="p">):</span>
     <span class="n">jsonContent</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">string</span><span class="p">)</span>
-    <span class="k">print</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">jsonContent</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="bp">True</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">separators</span><span class="o">=</span><span class="p">(</span><span class="s1">&#39;,&#39;</span><span class="p">,</span> <span class="s1">&#39;: &#39;</span><span class="p">))</span>
+    <span class="nb">print</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">jsonContent</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">separators</span><span class="o">=</span><span class="p">(</span><span class="s1">&#39;,&#39;</span><span class="p">,</span> <span class="s1">&#39;: &#39;</span><span class="p">))</span>
 
 <span class="c1"># 生成请求参数和值</span>
-<span class="k">def</span> <span class="nf">get_encode_str</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_encode_str</span><span class="p">(</span><span class="n">params</span><span class="p">):</span>
     <span class="n">list_params</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">params</span><span class="o">.</span><span class="n">iteritems</span><span class="p">(),</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
     <span class="n">encode_str</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">urlencode</span><span class="p">(</span><span class="n">list_params</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdin</span><span class="o">.</span><span class="n">encoding</span> <span class="ow">is</span> <span class="bp">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">sys</span><span class="o">.</span><span class="n">stdin</span><span class="o">.</span><span class="n">encoding</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="n">res</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="n">encode_str</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s1">&#39;cp936&#39;</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">),</span> <span class="n">safe</span><span class="o">=</span><span class="s1">&#39;-_.~&#39;</span><span class="p">)</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">res</span> <span class="o">=</span> <span class="n">urllib</span><span class="o">.</span><span class="n">quote</span><span class="p">(</span><span class="n">encode_str</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">stdin</span><span class="o">.</span><span class="n">encoding</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s1">&#39;utf8&#39;</span><span class="p">),</span> <span class="n">safe</span><span class="o">=</span><span class="s1">&#39;-_.~&#39;</span><span class="p">)</span>
@@ -302,11 +291,11 @@ res = res.replace(&quot;+&quot;, &quot;%20&quot;).replace(&quot;*&quot;, &quot;%
     <span class="k">return</span> <span class="n">res</span>    
 
 <span class="c1"># 定义签名函数，使用 hmac-sha1 签名算法对字符串进行加密</span>
-<span class="k">def</span> <span class="nf">hmacSha1</span><span class="p">(</span><span class="n">Api_Key</span><span class="p">,</span> <span class="n">StringToSign</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">hmacSha1</span><span class="p">(</span><span class="n">Api_Key</span><span class="p">,</span> <span class="n">StringToSign</span><span class="p">):</span>
     <span class="n">res</span> <span class="o">=</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64encode</span><span class="p">(</span><span class="n">hmac</span><span class="o">.</span><span class="n">new</span><span class="p">(</span><span class="n">Api_Key</span><span class="p">,</span> <span class="n">StringToSign</span><span class="p">,</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha1</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">())</span><span class="o">.</span><span class="n">rstrip</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">res</span>
 
-<span class="k">def</span> <span class="nf">main</span><span class="p">(</span><span class="n">domain</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">(</span><span class="n">domain</span><span class="p">):</span>
     <span class="c1"># 第一步，添加其他参数</span>
     <span class="n">PARAMETERS</span><span class="p">[</span><span class="s1">&#39;DomainName&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">domain</span>
     <span class="n">PARAMETERS</span><span class="p">[</span><span class="s1">&#39;AccessKeyId&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="n">API_ID</span>
@@ -334,14 +323,13 @@ res = res.replace(&quot;+&quot;, &quot;%20&quot;).replace(&quot;*&quot;, &quot;%
 
 <span class="k">if</span> <span class="vm">__name__</span><span class="o">==</span><span class="s1">&#39;__main__&#39;</span><span class="p">:</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
-        <span class="k">print</span> <span class="s1">&#39;Usage: python </span><span class="si">%s</span><span class="s1"> &lt;domain&gt;&#39;</span> <span class="o">%</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="nb">print</span> <span class="s1">&#39;Usage: python </span><span class="si">%s</span><span class="s1"> &lt;domain&gt;&#39;</span> <span class="o">%</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">main</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-</pre></div>
-
+</code></pre></div>
 
 <p><strong><em>使用效果</em></strong></p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/aliyun/whois_query.png" alt="whois_query" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/aliyun/whois_query.png" alt="whois_query" /></div>
         <hr />
         <p>作者:&#160; &#160;JenI&#160; &#160;转载请注明出处，谢谢</p>
     </article>

@@ -115,37 +115,37 @@
 <p>近日，8.9.0 及以下版本的 GitLab 被发现存在远程代码执行漏洞，攻击者利用漏洞可以远程控制 Gitlab 服务器，执行恶意的命令。</p>
 <p><strong><em>漏洞分析</em></strong></p>
 <p>漏洞出现在 file_import.rb 文件，当用户通过 Gitlab 的前端页面导入一个项目时，会调用此文件内的 import 函数：</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/gitlab/gitlab-rce-1.png" alt="gitlab-rce-1" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/gitlab/gitlab-rce-1.png" alt="gitlab-rce-1" /></div>
 
 <p>其中 remove_symlinks 用于检测导入文件中是否存在符号链接，如果有，则进行删除操作：</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/gitlab/gitlab-rce-2.png" alt="gitlab-rce-2" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/gitlab/gitlab-rce-2.png" alt="gitlab-rce-2" /></div>
 
 <p>remove_symlinks 函数内部使用 extracted_files 列出了解压出来的所有文件：</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/gitlab/gitlab-rce-3.png" alt="gitlab-rce-3" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/gitlab/gitlab-rce-3.png" alt="gitlab-rce-3" /></div>
 
 <p>%r{.*/\.{1,2}$} 实现了对文件名的匹配，由于 ruby 中，$ 符用于匹配一行的结尾，也就是说，当文件名中含有换行符时，上面的代码并不能匹配出文件名。所以通过创建一个以 \n 为开头的符号链接文件就可以绕过匹配，从而避免了被 extracted_files 列出。</p>
 <p>利用上述方法绕过检测后，会在 Gitlab 的 uploads 文件夹内创建项目文件夹，其中包含了指向另一个文件夹的符号链接文件，因此，向符号链接写入恶意文件，恶意文件就会被写入到其指向的文件夹。</p>
 <p><strong><em>漏洞复现</em></strong></p>
 <p>搭建好 Gitlab 的环境：</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/gitlab/gitlab-rce-4.png" alt="gitlab-rce-4" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/gitlab/gitlab-rce-4.png" alt="gitlab-rce-4" /></div>
 
 <p>使用 <a href="https://xzfile.aliyuncs.com/upload/affix/20180829131201-100285ec-ab4a-1.zip">POC</a> 构造可以绕过检测的符号链接文件，制作恶意的压缩包。step1.tar.gz 用于创建符号链接文件，step2.tar.gz 用于向符号链接指向的文件夹传入提前生成好的 ssh 公钥。</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/gitlab/gitlab-rce-5.png" alt="gitlab-rce-5" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/gitlab/gitlab-rce-5.png" alt="gitlab-rce-5" /></div>
 
 <p>通过 WEB 页面导入第一个压缩包：</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/gitlab/gitlab-rce-6.png" alt="gitlab-rce-6" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/gitlab/gitlab-rce-6.png" alt="gitlab-rce-6" /></div>
 
 <p>此时服务器上的 /var/opt/gitlab/gitlab-rails/uploads/Tom/ 目录下已经有了刚刚导入的项目了，其中.\nevil 链接到了 /var/opt/gitlab：</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/gitlab/gitlab-rce-7.png" alt="gitlab-rce-7" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/gitlab/gitlab-rce-7.png" alt="gitlab-rce-7" /></div>
 
 <p>这时从 WEB 页面删除掉刚刚导入的 test 项目(项目文件不会被删除)，导入同项目名的第二个压缩包，此压缩包内包含攻击者的 ssh 公钥。</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/gitlab/gitlab-rce-8.png" alt="gitlab-rce-8" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/gitlab/gitlab-rce-8.png" alt="gitlab-rce-8" /></div>
 
 <p>第二个压缩包被解压时，会尝试往目录 \nevil 里写入 .ssh/authorized_keys，而由于上一步的符号链接\nevil指向了 /var/opt/gitlab/.ssh/authorized_keys，因此，ssh 公钥会被写入到 /var/opt/gitlab/.ssh/authorized_keys 文件。</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/gitlab/gitlab-rce-9.png" alt="gitlab-rce-9" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/gitlab/gitlab-rce-9.png" alt="gitlab-rce-9" /></div>
 
 <p>这时使用写入公钥对应的私钥对 gitlab 服务器进行 ssh 链接就可以以 git 用户身份远程登陆服务器了：</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/gitlab/gitlab-rce-10.png" alt="gitlab-rce-10" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/gitlab/gitlab-rce-10.png" alt="gitlab-rce-10" /></div>
 
 <p><strong><em>参考</em></strong></p>
 <blockquote>

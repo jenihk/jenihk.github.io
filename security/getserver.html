@@ -120,18 +120,21 @@
 <li>命令行版的shadowsocks</li>
 </ul>
 <p><strong><em>正常方式挂代理</em></strong></p>
-<p>首先要安装 shadowsocks ,archlinux下执行
+<p>首先要安装 shadowsocks ,archlinux下执行</p>
 <pre>
 sudo pacman -S shadowsocks
-</pre></p>
-<p>debain系执行
+</pre>
+
+<p>debain系执行</p>
 <pre>
 sudo apt-get install shadowsocks
-</pre></p>
+</pre>
+
 <p>然后</p>
 <ol>
 <li>访问前言给出的免费的ss账号网站，记录下想要使用的ss代理账号和密码</li>
-<li>修改 /etc/shadowsocks/config.json文件，将记录下的免费ss账号、端口、密码填入，格式如下<br>
+<li>修改 /etc/shadowsocks/config.json文件，将记录下的免费ss账号、端口、密码填入，格式如下  </li>
+</ol>
 <pre>
 {
     "server":"my_server_ip",
@@ -145,27 +148,31 @@ sudo apt-get install shadowsocks
     "workers": 1,
     "prefer_ipv6": false
 }
-</pre></li>
+</pre>
+<ol>
 <li>执行<br>
-archlinux:<br>
+archlinux:  </li>
+</ol>
 <pre>
 sslocal -c /etc/shadowsocks/config.json
-</pre><br>
-debain:<br>
+</pre>
+<p>debain:  </p>
 <pre>
 service shadowsocks restart
-</pre></li>
-</ol>
+</pre>
+
 <p>浏览器代理改为 socks5 ,127.0.0.1,1080 便可以访问被墙掉的网站。</p>
 <p><strong><em>爬虫编写过程</em></strong></p>
 <p>上面给出的正常情况下开启 sock5 代理的方法比较繁琐，我们写个简单的爬虫自动化这个过程。</p>
-<p>首先，我们要抓取整个页面的内容，导入 urllib2 库，使用 urlopen() 函数打开网页。
+<p>首先，我们要抓取整个页面的内容，导入 urllib2 库，使用 urlopen() 函数打开网页。</p>
 <pre>
-from urllib2 import urlopen</p>
-<p>res = urllib2.urlopen('http://www.ishadowsocks.org')
+from urllib2 import urlopen
+
+res = urllib2.urlopen('http://www.ishadowsocks.org')
 print res.read()
-</pre></p>
-<p>此时我们可以看到该网页的整页 html 源码，我们需要从获取到的源码内提取出关键的部分，也就是免费的账号密码部分，该部分源码如下：
+</pre>
+
+<p>此时我们可以看到该网页的整页 html 源码，我们需要从获取到的源码内提取出关键的部分，也就是免费的账号密码部分，该部分源码如下：</p>
 <pre>
 &lt;!-- Free Shadowsocks Section --&gt;
 &lt;section id="free"&gt;
@@ -205,27 +212,32 @@ print res.read()
     &lt;div class="row"&gt;
         &lt;div class="col-sm-12 text-center"&gt;
         &lt;/br&gt;
-        &lt;p&gt;&lt;a href="http://www.shadowsocks8.net/" class="btn btn btn-info"  target="_blank"&gt;
+        &lt;p&gt;&lt;a href="http://www.shadowsocks8.net/" class="btn btn btn-info"  target="\_blank"&gt;
         &lt;i class="fa fa-paper-plane-o"&gt;&lt;/i&gt; 更多帐号&lt;/a&gt;&lt;/p&gt;
         &lt;/div&gt;
     &lt;/div&gt;
 &lt;/section&gt;
-</pre></p>
-<p>高端的做法是使用正则表达式逐步匹配到该部分的关键内容，但是，懒惰的我们有更方便的选择，也就是使用 bs4 ，全称 Beautiful Soup ，它是 python 的一个库，它提供了简单的函数用来处理导航、搜索、修改分析树等功能，通过解析文档为用户提供需要抓取的数据，因为简单，所以不需要多少代码就可以写出一个完整的程序。首先安装bs4
+</pre>
+
+<p>高端的做法是使用正则表达式逐步匹配到该部分的关键内容，但是，懒惰的我们有更方便的选择，也就是使用 bs4 ，全称 Beautiful Soup ，它是 python 的一个库，它提供了简单的函数用来处理导航、搜索、修改分析树等功能，通过解析文档为用户提供需要抓取的数据，因为简单，所以不需要多少代码就可以写出一个完整的程序。首先安装bs4</p>
 <pre>
 sudo pip install BeautifulSoup4
-</pre></p>
-<p>在代码中导入bs4并使用它解析网页源码
+</pre>
+
+<p>在代码中导入bs4并使用它解析网页源码</p>
 <pre>
-from bs4 import BeautifulSoup</p>
-<p>soup = BeautifulSoup(urlopen('http://www.ishadowsocks.org').read(),'html5lib')
-</pre></p>
+from bs4 import BeautifulSoup
+
+soup = BeautifulSoup(urlopen('http://www.ishadowsocks.org').read(),'html5lib')
+</pre>
+
 <p>其中 html5lib 是我之前安装的第三方的解析器，这里使用 python 标准库中的 html.parser 是一样的，只是 html5lib 的容错性好一点，尽管它比较慢。（使用 html5lib 需使用 pip 进行安装）</p>
-<p>使用 find_all(class_='col-sm-4 text-center') 方式筛选出所有使用了该样式的块内的源码，由于首页上免费的账号有三个，所以使用 [:3] 切片的方式截取前三条数据（find_all 方法取出的内容为列表）。
+<p>使用 find_all(class_='col-sm-4 text-center') 方式筛选出所有使用了该样式的块内的源码，由于首页上免费的账号有三个，所以使用 [:3] 切片的方式截取前三条数据（find_all 方法取出的内容为列表）。</p>
 <pre>
 soup.find_all(class_='col-sm-4 text-center')[:3]
-</pre></p>
-<p>上面的代码截取出的内容应该如下所示：
+</pre>
+
+<p>上面的代码截取出的内容应该如下所示：</p>
 <pre>
 &lt;div class="col-sm-4 text-center"&gt;
     &lt;h4&gt;A服务器地址:a.iss.tf&lt;/h4&gt;
@@ -251,15 +263,16 @@ soup.find_all(class_='col-sm-4 text-center')[:3]
     &lt;h4&gt;状态:&lt;font color="green"&gt;正常&lt;/font&gt;&lt;/h4&gt;
     &lt;h4&gt;&lt;font color="red"&gt;注意：每6小时更换一次密码&lt;/font&gt;&lt;/h4&gt;
 &lt;/div&gt;
-</pre></p>
-<p>两侧的 html 标签如何处理？没关系，我们循环输出列表出的每一条数据，使用 stripped_strings 方法进行处理（去掉多余的换行和提取 html 标签内的内容），再将提取出的内容逐条添加到一个新的空列表
+</pre>
+
+<p>两侧的 html 标签如何处理？没关系，我们循环输出列表出的每一条数据，使用 stripped_strings 方法进行处理（去掉多余的换行和提取 html 标签内的内容），再将提取出的内容逐条添加到一个新的空列表</p>
 <pre>
 message = []
 for i in soup.find_all(class_='col-sm-4 text-center')[:3]:
     for j in i.stripped_strings:
         message.append(j)
 </pre>
-此时 message 列表的内容如下：
+<p>此时 message 列表的内容如下：</p>
 <pre>
 A服务器地址:a.iss.tf
 端口:1024
@@ -282,8 +295,9 @@ C密码:72834677
 状态:
 正常
 注意：每6小时更换一次密码
-</pre></p>
-<p>由于 config.json 文件中加密方式等都是固定的，所以每次只需要更新服务器地址、端口号、密码就可以了（如果服务器不变的话其实只需要更新密码）。先定义一个字典(windows 根据自己的配置文件可能字典内容略有不同)
+</pre>
+
+<p>由于 config.json 文件中加密方式等都是固定的，所以每次只需要更新服务器地址、端口号、密码就可以了（如果服务器不变的话其实只需要更新密码）。先定义一个字典(windows 根据自己的配置文件可能字典内容略有不同)</p>
 <pre>
 iis = {
     "server":"my_server_ip",
@@ -297,33 +311,42 @@ iis = {
     "workers": 1,
     "prefer_ipv6": false
 }
-</pre></p>
-<p>如果想获取第一台服务器配置文件
+</pre>
+
+<p>如果想获取第一台服务器配置文件</p>
 <pre>
 iss.update({"server":message[0].split(":")[1].encode('ascii'),"server_port":int(message[1].split(":")[1]),"password":str(message[2].split(":")[1])})
-</pre></p>
-<p>如果想获取第二台服务器配置文件
+</pre>
+
+<p>如果想获取第二台服务器配置文件</p>
 <pre>
 iss.update({"server":message[7].split(":")[1].encode('ascii'),"server_port":int(message[8].split(":")[1]),"password":str(message[9].split(":")[1])})
-</pre></p>
-<p>如果想获取第三台服务器配置文件
+</pre>
+
+<p>如果想获取第三台服务器配置文件</p>
 <pre>
 iss.update({"server":message[14].split(":")[1].encode('ascii'),"server_port":int(message[15].split(":")[1]),"password":str(message[16].split(":")[1])})
-</pre></p>
-<p>引入 json 模块，将更新过的字典 iss 导出到配置文件
+</pre>
+
+<p>引入 json 模块，将更新过的字典 iss 导出到配置文件</p>
 <pre>
-import json</p>
-<p>json.dump(iss,open("config.json","w"))
-</pre></p>
-<p>最后将所有代码整合到一起，并引入 sys 模块，通过该模块处理脚本执行时传入的服务器号码（第几台服务器）,以及 os 模块，用来执行系统命令。最终代码为
+import json
+
+json.dump(iss,open("config.json","w"))
+</pre>
+
+<p>最后将所有代码整合到一起，并引入 sys 模块，通过该模块处理脚本执行时传入的服务器号码（第几台服务器）,以及 os 模块，用来执行系统命令。最终代码为</p>
 <pre>
-#coding=utf-8  </p>
-<p>from urllib2 import urlopen
+\#coding=utf-8  
+
+from urllib2 import urlopen
 from bs4 import BeautifulSoup
 from os import system
 import json
-import sys</p>
-<p>def main(number):
+import sys
+
+
+def main(number):
     iss = {
         "server":"",
         "server_port":None,
@@ -351,28 +374,33 @@ import sys</p>
             iss.update({"server":message[0].split(":")[1].encode('ascii'),"server_port":int(message[1].split(":")[1]),"password":str(message[2].split(":")[1])})
     except Exception,e:
         print "[-]ERROR ：" + str(e)
-    json.dump(iss,open("config.json","w")) # windows 用户导出到 shadowsocks 代理软件所在目录，并改名为 gui-config.json
-    system('sslocal -c config.json') # debain 用户使用 system('service shadowsocks restart') 开启服务。windows用户删掉这行</p>
-<p>if __name__ == '__main__':
+    json.dump(iss,open("config.json","w")) \# windows 用户导出到 shadowsocks 代理软件所在目录，并改名为 gui-config.json
+    system('sslocal -c config.json') \# debain 用户使用 system('service shadowsocks restart') 开启服务。windows用户删掉这行
+
+if \_\_name\_\_ == '\_\_main\_\_':
     if len(sys.argv) != 2:
         main(1)
     else:
         main(int(sys.argv[1]))
-</pre>o</p>
+</pre>
+<p>o</p>
 <p><strong><em>使用方法</em></strong>
 st
-执行下列命令获取第一台服务器配置并自动开启 socks5 代理
+执行下列命令获取第一台服务器配置并自动开启 socks5 代理</p>
 <pre>
 python getserver.py # 或者在末尾加数字 1
-</pre></p>
-<p>执行下列命令获取第二台服务器配置并自动开启 socks5 代理
+</pre>
+
+<p>执行下列命令获取第二台服务器配置并自动开启 socks5 代理</p>
 <pre>
 python getserver.py 2
-</pre></p>
-<p>执行下列命令获取第三台服务器配置并自动开启 socks5 代理
+</pre>
+
+<p>执行下列命令获取第三台服务器配置并自动开启 socks5 代理</p>
 <pre>
 python getserver.py 3
-</pre></p>
+</pre>
+
 <p><strong>当输入数字大于3时默认取第一台服务器</strong></p>
         <hr />
         <p>作者:&#160; &#160;JenI&#160; &#160;转载请注明出处，谢谢</p>

@@ -130,7 +130,7 @@
 <blockquote>
 <p>cfdisk /dev/sda</p>
 </blockquote>
-<p>以下为我的硬盘分区方式，livecd中是英文界面，可对照下图操作。因为是双系统，所以分区较多，请忽略window系统所在分区，只看linux分区。
+<p>以下为我的硬盘分区方式，livecd中是英文界面，可对照下图操作。因为是双系统，所以分区较多，请忽略window系统所在分区，只看linux分区。</p>
 <pre>
 磁盘：/dev/sda
 尺寸：931.5 GiB，1000204886016 字节，1953525168 个扇区
@@ -156,7 +156,8 @@
 │     Mountpoint: /boot (mounted)                                                   │
 └───────────────────────────────────────────────────────────────────────────────────┘
 [ 删除 ]  [ 退出 ]  [ 类型 ]  [ 帮助 ]  [ 写入 ]  [ 转储 ]
-</pre></p>
+</pre>
+
 <p>一般分区方式为boot分区+root分区+home分区+swap分区，home分区也可不创建。强烈不建议使用root作为日常用户，因为root用户拥有系统的完全控制权，容易误操作导致对系统或文件造成不可恢复的错误。</p>
 <p>boot：用于存放系统的启动引导文件，100M-200M足够,存在EFI分区无需创建此分区</p>
 <p>root:根目录，文件系统的起点。如果有普通用户的话不同分太多，无普通用户时大小为剩余空间</p>
@@ -223,7 +224,6 @@ mount /dev/sda3 /mnt/home</p>
 Server=http://mirrors.tuna.tsinghua.edu.cn/archlinux/$repo/os/$arch
 Server=https://mirrors.tuna.tsinghua.edu.cn/archlinux/$repo/os/$arch
 </pre>
-
 <blockquote>
 <p>pacman -Syy</p>
 </blockquote>
@@ -246,7 +246,6 @@ zh_CN.UTF-8
 zh_CN.GBK
 zh_CN.GB2312
 </pre>
-
 <blockquote>
 <p>ctrl+x 摁y，再回车退出，之后执行<br>
 locale-gen<br>
@@ -272,14 +271,14 @@ pacman -S net-tools dnsutils inetutils iproute2</p>
 <p>bootctl --path=$esp install<br>
 nano /boot/loader/entries/arch.conf</p>
 </blockquote>
-<p>加入如下内容
+<p>加入如下内容</p>
 <pre>
 title          Arch Linux
 linux          /vmlinuz-linux
 initrd         /initramfs-linux.img
 options        root=/dev/sda2 rw
 </pre>
-ctrl+x 摁y，再回车退出</p>
+<p>ctrl+x 摁y，再回车退出</p>
 <p>传统启动方式的电脑可以使用grub</p>
 <blockquote>
 <p>pacman -S grub<br>
@@ -299,7 +298,6 @@ UI vesamenu.c32
 #找到所有标有root字符的行，将后面sdax中的x改为自己根目录对应分区
 root=/dev/sda2
 </pre>
-
 <p>退出chroot环境，重启电脑,重启时进入bios将应该改为第一启动项</p>
 <blockquote>
 <p>exit<br>
@@ -314,12 +312,12 @@ passwd zhangsan（为zhangsan用户设置密码）<br>
 ln -sf /etc/skel/.zshrc /home/zhangsan/.zshrc<br>
 nano /etc/sudoers</p>
 </blockquote>
-<p>找到root ALL=(ALL) ALL下面加一行，如下，注意格式一定不要错
+<p>找到root ALL=(ALL) ALL下面加一行，如下，注意格式一定不要错</p>
 <pre>
 root ALL=(ALL) ALL
 zhangsan ALL=(ALL) ALL
 </pre>
-<strong><em>安装X服务</em></strong></p>
+<p><strong><em>安装X服务</em></strong></p>
 <p>首先安装，Archlinux默认提供了vesa，它兼容大多数的显卡，如果对图形化有高要求的人可以根据自己系统的显卡品牌安装不同厂商各自的开源或闭源显卡驱动，详见:<a href="https://wiki.archlinux.org/index.php/Xorg_(%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87)">xorg</a></p>
 <p>安装xorg</p>
 <blockquote>
@@ -342,15 +340,15 @@ cp /etc/X11/xinit/xinitrc /home/zhangsan/.xinitrc</p>
 <blockquote>
 <p>nano /home/zhangsan/.xinitrc</p>
 </blockquote>
-<p>注释掉下面内容
+<p>注释掉下面内容</p>
 <pre>
-#twm &amp;
-#xclock -geometry 50x50-1+1 &amp;
-#xterm -geometry 80x50+494+51 &amp;
-#xterm -geometry 80x20+494-0 &amp;
-#exec xterm -geometry 80x66+0+0 -name login
+\#twm &
+\#xclock -geometry 50x50-1+1 &
+\#xterm -geometry 80x50+494+51 &
+\#xterm -geometry 80x20+494-0 &
+\#exec xterm -geometry 80x66+0+0 -name login
 </pre>
-在文件最后加入以下内容
+<p>在文件最后加入以下内容</p>
 <pre>
 export LANG=zh_CN.UTF-8
 export LANGUAGE=zh_CN:en_US
@@ -360,39 +358,40 @@ export QT_IM_MODULE=fcitx
 export XMODIFIERS="@im=fcitx"
 exec startkde
 </pre>
-如果想开机直接进入桌面环境</p>
+<p>如果想开机直接进入桌面环境</p>
 <blockquote>
 <p>pacman -S sddm sddm-kcm<br>
 systemctl enable sddm<br>
 sddm --example-config &gt; /etc/sddm.conf<br>
 nano /etc/sddm.conf</p>
 </blockquote>
-<p>对应行修改如下
+<p>对应行修改如下</p>
 <pre>
 [Theme]
 Current=breeze
 CursorTheme=breeze_cursors
-</pre></p>
+</pre>
+
 <p>编辑.xprofile</p>
 <blockquote>
 <p>nano /home/zhangsan/.xprofile  </p>
 </blockquote>
-<p>即使文件不存在也要加入以下几行
+<p>即使文件不存在也要加入以下几行</p>
 <pre>
 export GTK_IM_MODULE=fcitx
 export QT_IM_MODULE=fcitx
 export XMODIFIERS="@im=fcitx"
 </pre>
-<strong><em>增加社区源</em></strong></p>
+<p><strong><em>增加社区源</em></strong></p>
 <blockquote>
 <p>nano /etc/pacman.conf</p>
 </blockquote>
-<p>在文件末尾加入以下几行,依然是中科大维护的镜像源
+<p>在文件末尾加入以下几行,依然是中科大维护的镜像源</p>
 <pre>
 [archlinuxcn]
 SigLevel=Optional TrustedOnly
 Server=https://mirrors.ustc.edu.cn/archlinuxcn/$arch
-</pre></p>
+</pre>
 <blockquote>
 <p>pacman -Syy<br>
 sudo pacman -S yaourt archlinuxcn-keyring</p>

@@ -123,80 +123,88 @@
 <li>MiniUSB连接线，这个应该到处都有，淘宝售价10元  </li>
 <li>可以连接网络的Linux操作系统，建议使用虚拟机，我使用的是64位Blackarch</li>
 </ul>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/sms/hardware.png" alt="hardware" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/sms/hardware.png" alt="hardware" /></div>
 
 <p><strong><em>实验步骤</em></strong></p>
 <p>为了避免出现使用sudo时相对位置发生变化的问题，我使用绝对路径作例子，自己实验时可根据个人习惯更改命令．同时需要注意，只有当权限不足时才应该使用sudo，普通用户有权限时不要加</p>
-<p>首先在自己用户的家目录创建文件夹GsmSniffer，以我的电脑为例
+<p>首先在自己用户的家目录创建文件夹GsmSniffer，以我的电脑为例</p>
 <pre>
-cd /home/jeni/<br>
+cd /home/jeni/  
 mkdir GsmSniffer
-</pre></p>
+</pre>
+
 <p>由于现在系统及软件版本相比之前高了好多，所以再去编译安装官方当时推荐的软件版本会出现各种各样的问题导致编译无法通过，所以直接使用编译好的交叉编译环境．</p>
 <ul>
 <li>百度网盘：<a href="http://pan.baidu.com/s/1nvlkJzF">传送门</a>&#160; &#160; &#160; &#160;提取密码：uavw</li>
 </ul>
-<p>自己系统是多少位的就下哪个版本，下载完成后解压到刚刚创建的GsmSniffer文件夹内,解压命令为：
+<p>自己系统是多少位的就下哪个版本，下载完成后解压到刚刚创建的GsmSniffer文件夹内,解压命令为：</p>
 <pre>
-tar xf bu-2.16.1_gcc-4.0.2-c-c++_nl-1.14.0_gi-6.4_x86-64.tar.bz2<br>
+tar xf bu-2.16.1_gcc-4.0.2-c-c++_nl-1.14.0_gi-6.4_x86-64.tar.bz2  
 mv gnuarm-* ~/GsmSniffer/gnuarm
-</pre></p>
-<p>这样就完成了关于Osmocom-BB交叉编译环境的搭建，接下来添加环境环境变量并使其立即生效,zsh用户添加到.zshrc文件内
+</pre>
+
+<p>这样就完成了关于Osmocom-BB交叉编译环境的搭建，接下来添加环境环境变量并使其立即生效,zsh用户添加到.zshrc文件内</p>
 <pre>
-echo "export PATH=/home/jeni/GsmSniffer/gnuarm/bin:$PATH" &gt;&gt; /home/jeni/.bashrc<br>
+echo "export PATH=/home/jeni/GsmSniffer/gnuarm/bin:$PATH" >> /home/jeni/.bashrc  
 source /home/jeni/.bashrc
-</pre></p>
-<p>编译libosmocore,没有权限时加命令前sudo
+</pre>
+
+<p>编译libosmocore,没有权限时加命令前sudo</p>
 <pre>
-cd /home/jeni/GsmSniffer<br>
-git clone git://git.osmocom.org/libosmocore.git<br>
-cd libosmocore<br>
-autoreconf -i<br>
-sudo pacman -S pcsclite<br>
-./configure<br>
-make<br>
-sudo make install<br>
-cd ..<br>
+cd /home/jeni/GsmSniffer  
+git clone git://git.osmocom.org/libosmocore.git  
+cd libosmocore  
+autoreconf -i  
+sudo pacman -S pcsclite  
+./configure  
+make  
+sudo make install  
+cd ..  
 sudo ldconfig
-</pre></p>
+</pre>
+
 <p>ldconfig命令一定不要忘记执行，否则osmocomBB编译后运行时会出现找不到libosmocore.so.4的错误</p>
-<p>编译Osmocom-BB:
+<p>编译Osmocom-BB:</p>
 <pre>
-cd /home/jeni/GsmSniffer<br>
-git clone git://git.osmocom.org/osmocom-bb.git<br>
-cd osmocom-bb<br>
-git checkout --track origin/luca/gsmmap<br>
-cd src<br>
+cd /home/jeni/GsmSniffer  
+git clone git://git.osmocom.org/osmocom-bb.git  
+cd osmocom-bb  
+git checkout --track origin/luca/gsmmap  
+cd src  
 make
-</pre></p>
+</pre>
+
 <p>到这里osmocom-bb的编译就完成了</p>
 <div style="color:red">可能出现的问题</div>
 
-<p>问题一：
+<p>问题一：</p>
 <pre>
 /home/jeni/GsmSniffer/osmocom-bb/src/target/firmware/include/asm/swab.h: Assembler messages:
-/home/jeni/GsmSniffer/src/target/firmware/include/asm/swab.h:32: Error: no such instruction: <code>eor %edx,%ecx,%ecx,ror’
+/home/jeni/GsmSniffer/src/target/firmware/include/asm/swab.h:32: Error: no such instruction: `eor %edx,%ecx,%ecx,ror’
 make[4]: *** [gsmtap_util.lo] 错误 1
-make[4]: Leaving directory</code>/home/jeni/GsmSniffer/src/shared/libosmocore/build-target/src’
-make[3]: <strong><em> [all] 错误 2
-make[3]: Leaving directory <code>/home/jeni/GsmSniffer/src/shared/libosmocore/build-target/src’
+make[4]: Leaving directory `/home/jeni/GsmSniffer/src/shared/libosmocore/build-target/src’
+make[3]: *** [all] 错误 2
+make[3]: Leaving directory `/home/jeni/GsmSniffer/src/shared/libosmocore/build-target/src’
 make[2]: *** [all-recursive] 错误 1
-make[2]: Leaving directory</code>/home/jeni/GsmSniffer/src/shared/libosmocore/build-target’
-make[1]: </em></strong> [all] 错误 2
+make[2]: Leaving directory `/home/jeni/GsmSniffer/src/shared/libosmocore/build-target’
+make[1]: *** [all] 错误 2
 make[1]: Leaving directory `/home/jeni/GsmSniffer/src/shared/libosmocore/build-target’
 make: *** [shared/libosmocore/build-target/src/.libs/libosmocore.a] 错误 2
-</pre></p>
-<p>问题二：
+</pre>
+
+<p>问题二：</p>
 <pre>
 configure: error: C compiler cannot create executables
 See `config.log’ for more details
 make: *** [shared/libosmocore/build-target/Makefile] 错误 77
-</pre></p>
-<p>问题三：
+</pre>
+
+<p>问题三：</p>
 <pre>
 error while loading shared libraries: libosmocore.so.4: cannot open shared object file: No such file or directory
-</pre></p>
-<p>问题四：
+</pre>
+
+<p>问题四：</p>
 <pre>
 LD board/compal_e88/hello_world.compalram.elf
 arm-elf-ld: ../../shared/libosmocore/build-target/src/.libs/libosmocore.a(msgb.o): Relocations in generic ELF (EM: 3)
@@ -204,13 +212,14 @@ arm-elf-ld: ../../shared/libosmocore/build-target/src/.libs/libosmocore.a(msgb.o
 arm-elf-ld: ../../shared/libosmocore/build-target/src/.libs/libosmocore.a(msgb.o): Relocations in generic ELF (EM: 3)
 arm-elf-ld: ../../shared/libosmocore/build-target/src/.libs/libosmocore.a(msgb.o): Relocations in generic ELF (EM: 3)
 ../../shared/libosmocore/build-target/src/.libs/libosmocore.a: could not read symbols: File in wrong format
-make[1]: <strong><em> [board/compal_e88/hello_world.compalram.elf] 错误 1
+make[1]: *** [board/compal_e88/hello_world.compalram.elf] 错误 1
 make[1]:正在离开目录 `/home/jeni/GsmSniffer/osmocom-bb/src/target/firmware’
-make: </em></strong> [firmware] 错误 2
-</pre></p>
+make: *** [firmware] 错误 2
+</pre>
+
 <ul>
-<li>
-<p>问题一和问题二：系统环境与源码不匹配造成的Gnuarm Toolchain无法使用，另一种可能是环境变量没有配置好，当配置好时在任意目录终端中输入arm,摁tab键补全时会出现如下内容：
+<li>问题一和问题二：系统环境与源码不匹配造成的Gnuarm Toolchain无法使用，另一种可能是环境变量没有配置好，当配置好时在任意目录终端中输入arm,摁tab键补全时会出现如下内容：</li>
+</ul>
 <pre>
 [jeni@JenI ~]$ arm-elf-
 arm-elf-addr2line  arm-elf-g++        arm-elf-gdbtui     arm-elf-ranlib
@@ -220,37 +229,40 @@ arm-elf-c++        arm-elf-gccbug     arm-elf-nm         arm-elf-size
 arm-elf-c++filt    arm-elf-gcov       arm-elf-objcopy    arm-elf-strings
 arm-elf-cpp        arm-elf-gdb        arm-elf-objdump    arm-elf-strip
 [jeni@JenI ~]$ arm-elf-
-</pre></p>
-</li>
-<li>
-<p>问题三：在出错目录执行
+</pre>
+
+<ul>
+<li>问题三：在出错目录执行</li>
+</ul>
 <pre>
-echo /usr/local/lib &gt;&gt; /etc/ld.so.conf
+echo /usr/local/lib >> /etc/ld.so.conf
 ldconfig -v
-</pre></p>
-</li>
-<li>
-<p>问题四：在出错目录执行
+</pre>
+
+<ul>
+<li>问题四：在出错目录执行</li>
+</ul>
 <pre>
 git clean -dfx
 make
-</pre></p>
-</li>
-</ul>
-<p>更改GsmSniffer文件夹及其子文件的所有者,至此前期环境搭建完成
+</pre>
+
+<p>更改GsmSniffer文件夹及其子文件的所有者,至此前期环境搭建完成</p>
 <pre>
 sudo chown jeni:users /home/jeni/GsmSniffer -R
-</pre></p>
-<p>接下来进行物理设备的连接，需要注意的是数据线与FT232R模块连接时的顺序问题
+</pre>
+
+<p>接下来进行物理设备的连接，需要注意的是数据线与FT232R模块连接时的顺序问题</p>
 <pre>
-黑/黄线   =====&gt;   GND
-红线      =====&gt;   TX
-白线　　　 =====&gt;   RX
-</pre></p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/sms/ft232r.png" alt="ft232r" /></div>
+黑/黄线   =====>   GND
+红线      =====>   TX
+白线　　　 =====>   RX
+</pre>
+
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/sms/ft232r.png" alt="ft232r" /></div>
 
 <p>其他设备按照线的接口插好即可，此时C118手机应置于关机状态．当设备连接电脑时，FT232R模块红色和绿色灯同时亮起，此时可将固件刷入手机．固件只是以RAM TO ROM的形式临时刷写，当手机关机后固件则消失，开机依然可以进入摩托罗拉系统</p>
-<p>输入lsusb,若出现usb-serial，则说明连接成功
+<p>输入lsusb,若出现usb-serial，则说明连接成功</p>
 <pre>
 jeni@JenI ~ % lsusb
 Bus 002 Device 003: ID 1d57:fa60 Xenta
@@ -261,16 +273,18 @@ Bus 002 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
 Bus 001 Device 004: ID 04f2:b52b Chicony Electronics Co., Ltd
 Bus 001 Device 002: ID 8087:8008 Intel Corp.
 Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
-jeni@JenI ~ %</p>
+jeni@JenI ~ %
+
 </pre>
 
-<p>进入osmocom-bb程序所在路径，启动osmocon刷入所需固件
+<p>进入osmocom-bb程序所在路径，启动osmocon刷入所需固件</p>
 <pre>
 cd /home/jeni/GsmSniffer/osmocom-bb/src/host/osmocon/
 ./osmocon -m c123xor -p /dev/ttyUSB0 ../../target/firmware/board/compal_e88/layer1.compalram.bin
-</pre></p>
+</pre>
+
 <p>其中c123跟c123xor的区别就是是否检测数据总和</p>
-<p>此时短按（摁一下）C118的开机键，固件会自动刷入，若刷入成功，终端会显示starting up字样
+<p>此时短按（摁一下）C118的开机键，固件会自动刷入，若刷入成功，终端会显示starting up字样</p>
 <pre>
 Received PROMPT2 from phone, starting download
 handle_write(): 4096 bytes (4096/57651)
@@ -298,36 +312,41 @@ got 1 bytes from modem, data looks like: 03  .
 got 1 bytes from modem, data looks like: 42  B
 Received DOWNLOAD ACK from phone, your code is running now!
 battery_compal_e88_init: starting up
-</pre></p>
-<p>同时手机屏幕显示
+</pre>
+
+<p>同时手机屏幕显示</p>
 <pre>
 Layer 1
 osmocom-bb
-</pre></p>
+</pre>
+
 <p>这样就表示成功了．若刷入失败，原因可能是因为耳机口处的连接线没有插紧，用力插紧或将手机外壳卸下即可成功刷入</p>
-<p>刷入成功后扫描基站,再开一个新的终端
+<p>刷入成功后扫描基站,再开一个新的终端</p>
 <pre>
 cd /home/jeni/GsmSniffer/osmocom-bb/src/host/layer23/src/misc/
 ./cell_log -O
-</pre></p>
-<p>扫描到的基站会以下列方式显示
+</pre>
+
+<p>扫描到的基站会以下列方式显示</p>
 <pre>
-Copyright (C) 2010 Andreas Eversberg</p>
-<p>License GPLv2+: GNU GPL version 2 or later <a href="http://gnu.org/licenses/gpl.html">http://gnu.org/licenses/gpl.html</a>
+Copyright (C) 2010 Andreas Eversberg
+
+License GPLv2+: GNU GPL version 2 or later <http://gnu.org/licenses/gpl.html>
 This is free software: you are free to change and redistribute it.
-There is NO WARRANTY, to the extent permitted by law.</p>
-<p>Failed to connect to '/tmp/osmocom_sap'.
+There is NO WARRANTY, to the extent permitted by law.
+
+Failed to connect to '/tmp/osmocom_sap'.
 Failed during sap_open(), no SIM reader
-&lt;000e&gt; cell_log.c:864 Scanner initialized
+<000e> cell_log.c:864 Scanner initialized
 Mobile initialized, please start phone now!
-&lt;000e&gt; cell_log.c:443 Measure from 0 to 124
-&lt;000e&gt; cell_log.c:443 Measure from 512 to 885
-&lt;000e&gt; cell_log.c:443 Measure from 955 to 1023
-&lt;000e&gt; cell_log.c:434 Measurement done
+<000e> cell_log.c:443 Measure from 0 to 124
+<000e> cell_log.c:443 Measure from 512 to 885
+<000e> cell_log.c:443 Measure from 955 to 1023
+<000e> cell_log.c:434 Measurement done
 Cell ID: 460_0_372C_A66A
-&lt;000e&gt; cell_log.c:248 Cell: ARFCN=92 PWR=-61dB MCC=460 MNC=00 (China, China Mobile)
+<000e> cell_log.c:248 Cell: ARFCN=92 PWR=-61dB MCC=460 MNC=00 (China, China Mobile)
 Cell ID: 460_0_372C_A66B
-&lt;000e&gt; cell_log.c:248 Cell: ARFCN=83 PWR=-75dB MCC=460 MNC=00 (China, China Mobile)
+<000e> cell_log.c:248 Cell: ARFCN=83 PWR=-75dB MCC=460 MNC=00 (China, China Mobile)
 Dropping frame with 52 bit errors
 Dropping frame with 82 bit errors
 Dropping frame with 88 bit errors
@@ -336,7 +355,7 @@ Dropping frame with 78 bit errors
 Dropping frame with 77 bit errors
 Dropping frame with 69 bit errors
 Cell ID: 460_0_372C_A669
-&lt;000e&gt; cell_log.c:248 Cell: ARFCN=88 PWR=-78dB MCC=460 MNC=00 (China, China Mobile)
+<000e> cell_log.c:248 Cell: ARFCN=88 PWR=-78dB MCC=460 MNC=00 (China, China Mobile)
 Dropping frame with 87 bit errors
 Dropping frame with 79 bit errors
 Dropping frame with 79 bit errors
@@ -347,42 +366,46 @@ Dropping frame with 77 bit errors
 Dropping frame with 80 bit errors
 Dropping frame with 79 bit errors
 Cell ID: 460_1_378E_2DE2
-&lt;000e&gt; cell_log.c:248 Cell: ARFCN=645 PWR=-87dB MCC=460 MNC=01 (China, China Unicom)
+<000e> cell_log.c:248 Cell: ARFCN=645 PWR=-87dB MCC=460 MNC=01 (China, China Unicom)
 Cell ID: 460_1_378E_2DE6
-&lt;000e&gt; cell_log.c:248 Cell: ARFCN=643 PWR=-69dB MCC=460 MNC=01 (China, China Unicom)
+<000e> cell_log.c:248 Cell: ARFCN=643 PWR=-69dB MCC=460 MNC=01 (China, China Unicom)
 Cell ID: 460_0_372C_C7D1
-&lt;000e&gt; cell_log.c:248 Cell: ARFCN=77 PWR=-89dB MCC=460 MNC=00 (China, China Mobile)
+<000e> cell_log.c:248 Cell: ARFCN=77 PWR=-89dB MCC=460 MNC=00 (China, China Mobile)
 Cell ID: 460_0_3926_0759
-&lt;000e&gt; cell_log.c:248 Cell: ARFCN=85 PWR=-84dB MCC=460 MNC=00 (China, China Mobile)
+<000e> cell_log.c:248 Cell: ARFCN=85 PWR=-84dB MCC=460 MNC=00 (China, China Mobile)
 Cell ID: 460_1_378E_2F78
-&lt;000e&gt; cell_log.c:248 Cell: ARFCN=640 PWR=-92dB MCC=460 MNC=01 (China, China Unicom)
+<000e> cell_log.c:248 Cell: ARFCN=640 PWR=-92dB MCC=460 MNC=01 (China, China Unicom)
 Cell ID: 460_1_378E_2DE4
-&lt;000e&gt; cell_log.c:248 Cell: ARFCN=641 PWR=-88dB MCC=460 MNC=01 (China, China Unicom)
-&lt;000e&gt; cell_log.c:871 Scanner exit
-</pre></p>
+<000e> cell_log.c:248 Cell: ARFCN=641 PWR=-88dB MCC=460 MNC=01 (China, China Unicom)
+<000e> cell_log.c:871 Scanner exit
+</pre>
+
 <p>其中PWR为信号强度，绝对值越小说明信号越好，ARFCN为基站信道号，由于我们的设备比较low，所以一次只能嗅探一个信道，而且只能抓取Downlink的数据包，想要嗅探到Uplink的数据包，需要修改硬件，将C118主板上的RX filters换成HHM1625&amp;&amp;HHM1623C1滤波器组件．</p>
 <p>从扫描到的基站选择一个信号较好的，记下它的ARFCN号</p>
-<p>开始嗅探(替换92为自己想要嗅探的基站信道号)
+<p>开始嗅探(替换92为自己想要嗅探的基站信道号)</p>
 <pre>
 cd /home/jeni/GsmSniffer/osmocom-bb/src/host/layer23/src/misc
 ./ccch_scan -i 127.0.0.1 -a 92
-</pre></p>
-<p>开启一个终端，使用wireshark进行抓包
+</pre>
+
+<p>开启一个终端，使用wireshark进行抓包</p>
 <pre>
 sudo wireshark -k -i lo -f 'port 4729'
-</pre></p>
+</pre>
+
 <p>wireshark会报一个错误，不影响使用，若有强迫症者可通过下面的方法去掉该报错,首先打开一个终端，输入
 </pre>
 sudo nano /usr/share/wireshark/init.lua
 </pre></p>
-<p>注释掉倒数第二行
+<p>注释掉倒数第二行</p>
 <pre>
 --dofile(DATA_DIR.."console.lua")
-</pre></p>
+</pre>
+
 <p>保存退出，再次打开wireshark则不会出现该错误</p>
 <p>此时已可以嗅探到数据包了</p>
 <p>在filter中输入gsm_sms，然后就可以静静的等待了，不出意外很快就能嗅探到明文短信了，内容在TP-User-Data栏目下</p>
-<div align="center"><img class="img-responsive" src="http://jenisec.nos-eastchina1.126.net/sms/wireshark.png" alt="wireshark" /></div>
+<div align="center"><img class="img-responsive" src="https://img.jenisec.org/sms/wireshark.png" alt="wireshark" /></div>
 
 <div style="color:red">本文只用作技术交流，请勿用于非法用途</div>
 
