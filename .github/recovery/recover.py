@@ -7,6 +7,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import socket
 
 
 HOST = "jenisec.nos-eastchina1.126.net"
@@ -25,15 +26,58 @@ def cdx_records():
         "&fl=original,timestamp,length,digest,statuscode,mimetype"
         "&collapse=digest"
     )
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=180) as resp:
-        rows = json.loads(resp.read().decode())
+    rows = None
+    for scheme in ("https", "http"):
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(
+                    url.replace("https://", f"{scheme}://", 1),
+                    headers={"User-Agent": "Mozilla/5.0"},
+                )
+                with urllib.request.urlopen(req, timeout=90) as resp:
+                    rows = json.loads(resp.read().decode())
+                break
+            except Exception as exc:  # noqa: BLE001
+                print(f"  cdx attempt {scheme} {attempt + 1} failed: {str(exc)[:100]}", flush=True)
+                time.sleep(10 * (attempt + 1))
+        if rows is not None:
+            break
+    if rows is None:
+        raise RuntimeError("CDX wildcard query failed on all attempts")
     records = {}
     for row in rows[1:]:  # first row is the column header
         original, timestamp = row[0], row[1]
         path = re.sub(r"^https?://" + re.escape(HOST) + r"/", "", original)
         records[path] = timestamp
     return records
+
+
+def cdx_records_per_path(path):
+    """Fallback: query CDX for a single path."""
+    url = (
+        "https://web.archive.org/cdx/search/cdx"
+        f"?url={HOST}/{path}"
+        "&output=json"
+        "&filter=statuscode:200"
+        "&filter=mimetype:image/.*"
+        "&fl=original,timestamp,length,digest,statuscode,mimetype"
+        "&collapse=digest"
+    )
+    for scheme in ("https", "http"):
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(
+                    url.replace("https://", f"{scheme}://", 1),
+                    headers={"User-Agent": "Mozilla/5.0"},
+                )
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    rows = json.loads(resp.read().decode())
+                for row in rows[1:]:
+                    return row[1]  # timestamp
+                return None
+            except Exception:  # noqa: BLE001
+                time.sleep(5 * (attempt + 1))
+    return None
 
 
 def fetch_archive(path, timestamp):
@@ -48,9 +92,22 @@ def main():
         wanted = set(json.load(fp))
     print(f"checking {len(wanted)} images against Wayback CDX ...", flush=True)
 
-    records = cdx_records()
-    print(f"total archived URLs under {HOST}: {len(records)}", flush=True)
-    found = sorted(p for p in wanted if p in records)
+    try:
+        records = cdx_records()
+        print(f"total archived URLs under {HOST}: {len(records)}", flush=True)
+        found = sorted(p for p in wanted if p in records)
+    except Exception as exc:  # noqa: BLE001
+        print(f"wildcard CDX failed ({exc}); falling back to per-path queries", flush=True)
+        records = {}
+        found = []
+        for p in sorted(wanted):
+            ts = cdx_records_per_path(p)
+            if ts:
+                records[p] = ts
+                found.append(p)
+            else:
+                print(f"  no capture for {p}", flush=True)
+        print(f"per-path query complete: {len(found)} found", flush=True)
     print(f"of the {len(wanted)} wanted images, {len(found)} have Wayback captures", flush=True)
 
     ok = skip = fail = 0
@@ -70,7 +127,7 @@ def main():
         except Exception as exc:  # noqa: BLE001
             fail += 1
             print(f"  FAIL {path}: {str(exc)[:120]}", flush=True)
-        time.sleep(0.5)
+        time.sleep(0.8)
 
     print(f"done: {ok} recovered, {skip} skipped, {fail} failed", flush=True)
     return 0 if fail == 0 else 1
