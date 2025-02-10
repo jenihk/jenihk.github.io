@@ -82,9 +82,17 @@ def cdx_records_per_path(path):
 
 def fetch_archive(path, timestamp):
     url = f"https://web.archive.org/web/{timestamp}id_/http://{HOST}/{path}"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=180) as resp:
-        return resp.read()
+    last = None
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                return resp.read()
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            print(f"    fetch attempt {attempt + 1} failed for {path}: {str(exc)[:100]}", flush=True)
+            time.sleep(8 * (attempt + 1))
+    raise last
 
 
 def main():
@@ -110,6 +118,15 @@ def main():
         print(f"per-path query complete: {len(found)} found", flush=True)
     print(f"of the {len(wanted)} wanted images, {len(found)} have Wayback captures", flush=True)
 
+    summary_path = os.path.join(OUT, "wayback_cdx_summary.txt")
+    os.makedirs(os.path.dirname(summary_path), exist_ok=True)
+    with open(summary_path, "w", encoding="utf-8") as fp:
+        fp.write(f"archived URLs under {HOST}: {len(records)}\n")
+        for p in sorted(records):
+            wanted_mark = "  <-- WANTED" if p in wanted else ""
+            fp.write(f"{p}{wanted_mark}\n")
+    print(f"summary written: {summary_path}", flush=True)
+
     ok = skip = fail = 0
     for path in found:
         try:
@@ -130,7 +147,7 @@ def main():
         time.sleep(0.8)
 
     print(f"done: {ok} recovered, {skip} skipped, {fail} failed", flush=True)
-    return 0 if fail == 0 else 1
+    return 0  # always succeed so the commit step runs; failures are reported above
 
 
 if __name__ == "__main__":
